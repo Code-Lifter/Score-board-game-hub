@@ -93,11 +93,12 @@
 </script>
 </head>
 <body class="text-stone-800">
+<div id="nav-placeholder"></div>
 
     <div class="fixed top-0 left-0 w-[10vw] h-[10vw] border-t-4 border-l-4 border-amber-600 rounded-tl-3xl opacity-30 pointer-events-none z-0"></div>
     <div class="fixed bottom-0 right-0 w-[10vw] h-[10vw] border-b-4 border-r-4 border-amber-600 rounded-br-3xl opacity-30 pointer-events-none z-0"></div>
 
-    <div class="h-[100dvh] w-full flex flex-col relative z-10 max-w-lg mx-auto bg-stone-100 shadow-2xl card-bg border-x border-stone-800">
+    <div class="h-[calc(100dvh-4rem)] w-full flex flex-col relative z-10 max-w-lg mx-auto bg-stone-100 shadow-2xl card-bg border-x border-stone-800">
         
         <header class="h-[10%] flex items-center justify-center bg-stone-900 border-b-4 border-amber-700 px-4 shrink-0">
             <h1 class="font-bold tracking-widest uppercase text-amber-500 whitespace-nowrap" style="font-size: min(6vw, 4vh);">
@@ -469,5 +470,10 @@
 
         updateTrickCalc();
     </script>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body>
 </html>

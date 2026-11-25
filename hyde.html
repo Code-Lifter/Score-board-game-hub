@@ -139,6 +139,7 @@
   </style>
 </head>
 <body>
+<div id="nav-placeholder" style="margin:-15px -15px 15px"></div>
 
   <div class="app-header">
     <div class="round-badge" id="round-badge">ROUND 1</div>
@@ -343,5 +344,10 @@
     updateSlider();
     updateUI();
   </script>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body>
 </html>

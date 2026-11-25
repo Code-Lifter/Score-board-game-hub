@@ -126,6 +126,7 @@
 </script>
 </head>
 <body>
+<div id="nav-placeholder"></div>
 
     <div class="uno-header text-center mb-4">
         <h1>UNO Scorekeeper</h1>
@@ -541,5 +542,10 @@
             }
         }
     </script>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body>
 </html>

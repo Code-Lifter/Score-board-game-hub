@@ -89,6 +89,7 @@
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
+<div id="nav-placeholder"></div>
 
     <header class="h-[12%] min-h-[70px] flex flex-col items-center justify-center border-b border-indigo-900/50 shadow-2xl shrink-0 z-20 bg-slate-950/50 backdrop-blur-md">
         <h1 class="font-logo text-3xl md:text-4xl wizard-title mt-2">WIZARD</h1>
@@ -499,5 +500,10 @@
 
         init();
     </script>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body>
 </html>

@@ -108,6 +108,7 @@ pre{margin:0;white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1
 @media (prefers-reduced-motion:no-preference){.pop{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.96) rotate(-1deg);opacity:.6}to{transform:none;opacity:1}}}
 </style>
 
+<div id="nav-placeholder" style="margin:0 -16px"></div>
 <main id="app" aria-live="polite"></main>
 
 <script>
@@ -611,4 +612,9 @@ const boot=d=>{if(d&&d.view&&(d.view!=='game'||G))view=d.view;render();if(G&&G.p
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
 
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body></html>

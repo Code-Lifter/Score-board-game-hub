@@ -20,6 +20,8 @@
   </head>
 
   <body>
+    <div id="nav-placeholder"></div>
+    <div class="page-wrap">
     <div class="book-container">
       <h1>London Directory</h1>
 
@@ -64,5 +66,11 @@
     </div>
     <script src="script.js"></script>
 
-  </body>
+      </div>
+
+<script>
+  // --- Navbar ---
+  fetch('../nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
+</body>
 </html>

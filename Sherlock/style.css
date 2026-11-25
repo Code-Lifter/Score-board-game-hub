@@ -18,10 +18,13 @@ body {
         color: var(--ink);
         font-family: "Libre Baskerville", serif;
         margin: 0;
+        min-height: 100vh;
+      }
+
+      .page-wrap {
         padding: 2rem;
         display: flex;
         justify-content: center;
-        min-height: 100vh;
       }
 
       .book-container {
@@ -367,7 +370,7 @@ body {
 
 @media (max-width: 800px) {
         /* 1. Stop the padding from choking the content */
-        body {
+        .page-wrap {
           padding: 0.5rem;
         }
 

@@ -63,7 +63,9 @@
 }
     </style>
 </head>
-<body class="bg-[#d2b641] text-stone-900 min-h-screen flex items-center justify-center p-4 antialiased overflow-x-hidden">
+<body class="bg-[#d2b641] text-stone-900 min-h-screen flex flex-col antialiased overflow-x-hidden">
+<div id="nav-placeholder"></div>
+<div class="flex-grow flex items-center justify-center p-4">
 
 
         <!-- LEFT COLUMN: ID BADGE / CLIPBOARD -->
@@ -590,5 +592,11 @@ function generateTracks() {
         }
 
     </script>
+</div>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body>
 </html>

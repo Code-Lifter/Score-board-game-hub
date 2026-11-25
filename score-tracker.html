@@ -6,7 +6,9 @@
     <title>Score Tracker Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans p-4 md:p-8 max-w-3xl mx-auto">
+<body class="bg-gray-100 text-gray-800 font-sans">
+<div id="nav-placeholder"></div>
+<div class="p-4 md:p-8 max-w-3xl mx-auto">
 
     <div class="flex justify-between items-center mb-6">
         <a href="#" class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors">
@@ -326,5 +328,11 @@
             document.getElementById('btn-save-round').disabled = !state.gameActive;
         }
     </script>
+</div>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+</script>
 </body>
 </html>

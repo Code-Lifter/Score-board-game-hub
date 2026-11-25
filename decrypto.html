@@ -234,6 +234,7 @@
 </style>
 </head>
 <body class="min-h-screen">
+<div id="nav-placeholder"></div>
 
   <div class="w-full border-b border-gray-400 sticky top-0 z-50 shadow-sm" style="background: var(--bg-page); backdrop-filter: blur(4px);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -955,6 +956,11 @@
   updateToolbar();
   requestAnimationFrame(scrollToCurrent);
 })();
+</script>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
 </script>
 </body>
 </html>

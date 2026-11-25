@@ -338,6 +338,7 @@ input.dsel{cursor:text;font-weight:500}
 </head>
 
 <body>
+<div id="nav-placeholder"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-comet" viewBox="-12 -12 24 24"><path d="M-7.2 1.4 L10 -10 L-1.2 7.4 Z" fill="currentColor" fill-opacity=".3"/><circle cx="-4.2" cy="4.4" r="4" fill="currentColor"/></symbol>
@@ -1594,6 +1595,11 @@ input.dsel{cursor:text;font-weight:500}
   refreshAll();
   histUI();
 })();
+</script>
+
+<script>
+  // --- Navbar ---
+  fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
 </script>
 </body>
 </html>
