@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1020" />
-  <title>Avalon — First Night Script</title>
+  <title>Avalon — Pass the Phone</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,10 +86,6 @@
     .pill-evil { color: #ffb0b3; background: rgba(229,72,77,.18); box-shadow: inset 0 0 0 1px rgba(255,107,112,.35); }
     .pill-all  { color: #f8e7b0; background: rgba(233,185,73,.14); box-shadow: inset 0 0 0 1px rgba(242,210,122,.3); }
 
-    .step.is-current { border-color: rgba(242,210,122,.6); background: rgba(233,185,73,.08); }
-
-    #narrator .line { transition: opacity .25s ease, transform .25s ease; }
-    #narrator .line.out { opacity: 0; transform: translateY(8px); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -109,7 +105,7 @@
     <header class="text-center mb-10">
       <p class="font-display text-gold-400/80 tracking-[0.35em] text-xs sm:text-sm uppercase mb-2">Moderator Tool</p>
       <h1 class="title-gold text-6xl sm:text-7xl font-display font-black tracking-wider">Avalon</h1>
-      <p class="mt-3 text-slate-400 italic">Pick the table, choose the roles, then let the script lead the first night.</p>
+      <p class="mt-3 text-slate-400 italic">Pick the table, choose the roles, then pass the phone round.</p>
     </header>
 
     <!-- 1. Players -->
@@ -158,17 +154,36 @@
       </div>
     </section>
 
-    <!-- 3. Script -->
-    <section id="firstNightSection" class="panel rounded-2xl p-5 sm:p-7 scroll-mt-6" aria-labelledby="firstNightHeading">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-        <h2 id="firstNightHeading" class="font-display text-xl text-gold-300"><span class="text-gold-500/70 mr-2">III.</span>The First Night</h2>
-        <button id="startBtn" type="button" class="inline-flex items-center justify-center gap-2 font-display font-bold tracking-wide text-ink-950 bg-gradient-to-b from-gold-300 to-gold-500 hover:from-gold-200 hover:to-gold-400 px-6 py-3 rounded-xl shadow-[0_8px_24px_-8px_rgba(233,185,73,.8)] active:scale-[.98] transition disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 focus-visible:ring-gold-200">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          Begin narration
-        </button>
+    <!-- 3. Pass the phone -->
+    <section id="dealSection" class="panel rounded-2xl p-5 sm:p-7 mb-6 scroll-mt-6" aria-labelledby="dealHeading">
+      <div class="flex items-baseline justify-between gap-4 mb-2">
+        <h2 id="dealHeading" class="font-display text-xl text-gold-300"><span class="text-gold-500/70 mr-2">III.</span>Pass the phone</h2>
+        <button id="clearNamesBtn" type="button" class="text-sm text-slate-400 hover:text-gold-200 underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300">Clear names</button>
       </div>
-      <ol id="firstNightList" class="space-y-2" aria-label="First night steps"></ol>
-      <p class="text-xs text-slate-500 mt-5 text-center">Tip: in narration mode, tap the screen or press <kbd class="px-1.5 py-0.5 rounded bg-ink-700 text-slate-300">Space</kbd> for the next line.</p>
+      <p class="text-sm text-slate-400 mb-5">Type everyone's name in seating order and deal. Then pass the phone round: each person taps their own name to see their role and what they know. No first night needed.</p>
+
+      <div id="nameInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <button id="dealBtn" type="button" class="inline-flex items-center justify-center gap-2 font-display font-bold tracking-wide text-ink-950 bg-gradient-to-b from-gold-300 to-gold-500 hover:from-gold-200 hover:to-gold-400 px-6 py-3 rounded-xl shadow-[0_8px_24px_-8px_rgba(233,185,73,.8)] active:scale-[.98] transition disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 focus-visible:ring-gold-200">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 012 2v13"/></svg>
+          Deal roles
+        </button>
+        <span id="dealMsg" class="text-sm text-slate-400" aria-live="polite"></span>
+      </div>
+
+      <div id="dealArea" class="hidden mt-6">
+        <div class="divider mb-5"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <p id="seenCount" class="font-display text-gold-300 tracking-wide"></p>
+          <div class="flex gap-4 text-sm">
+            <button id="redealBtn" type="button" class="text-slate-400 hover:text-gold-200 underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300">Re-deal</button>
+            <button id="endDealBtn" type="button" class="text-slate-400 hover:text-gold-200 underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300">Clear deal</button>
+          </div>
+        </div>
+        <div id="playerCards" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <div id="allSeen" class="hidden mt-5 p-4 rounded-xl text-center border border-gold-400/40 bg-gold-400/10"></div>
+      </div>
     </section>
 
     <footer class="mt-10 text-center text-xs text-slate-500 leading-relaxed">
@@ -177,71 +192,19 @@
     </footer>
   </main>
 
-  <!-- Narration overlay -->
-  <div id="narrator" class="fixed inset-0 z-50 hidden flex-col bg-ink-950/[.97] backdrop-blur" role="dialog" aria-modal="true" aria-labelledby="narratorCount">
-    <div class="h-1 bg-ink-700"><div id="narratorBar" class="h-full bg-gradient-to-r from-gold-500 to-gold-300 transition-all duration-300" style="width:0"></div></div>
+  <!-- Role reveal overlay (pass the phone) -->
+  <div id="reveal" class="fixed inset-0 z-50 hidden flex-col bg-ink-950/[.98] backdrop-blur" role="dialog" aria-modal="true" aria-labelledby="revealTitle">
     <div class="flex items-center justify-between px-4 sm:px-8 py-4">
-      <span id="narratorCount" class="font-display text-gold-400 tracking-widest text-sm"></span>
-      <button id="closeNarrator" type="button" class="p-2 -m-2 text-slate-400 hover:text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300" aria-label="Close narration">
+      <span id="revealTitle" class="font-display text-gold-400 tracking-widest text-sm uppercase"></span>
+      <button id="closeReveal" type="button" class="p-2 -m-2 text-slate-400 hover:text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300" aria-label="Close">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <button id="narratorStage" type="button" class="flex-1 flex items-center justify-center px-6 sm:px-16 text-center cursor-pointer focus:outline-none" aria-label="Next line">
-      <p id="narratorLine" class="line font-sans text-3xl sm:text-5xl leading-snug sm:leading-tight text-slate-100 max-w-3xl" aria-live="assertive"></p>
-    </button>
-    <div class="px-4 sm:px-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
-      <div class="max-w-xl mx-auto grid grid-cols-2 gap-3">
-        <button id="prevBtn" type="button" class="py-4 rounded-xl bg-ink-800 border border-ink-600 text-slate-200 font-semibold hover:bg-ink-700 disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300">← Back</button>
-        <button id="nextBtn" type="button" class="py-4 rounded-xl bg-gradient-to-b from-gold-300 to-gold-500 text-ink-950 font-bold hover:from-gold-200 hover:to-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-200">Next →</button>
-      </div>
+    <div id="revealBody" class="flex-1 overflow-y-auto flex flex-col items-center justify-center px-6 sm:px-16 text-center"></div>
+    <div class="px-4 sm:px-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+      <button id="revealBtn" type="button" class="block w-full max-w-xl mx-auto py-4 rounded-xl bg-gradient-to-b from-gold-300 to-gold-500 text-ink-950 font-bold text-lg hover:from-gold-200 hover:to-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-200"></button>
     </div>
   </div>
-
-  <script id="rolesData" type="application/json">
-  {
-    "scriptPieces": {
-      "baseFirstNight": [
-        "Everyone, close your eyes and extend your fist in front of you."
-      ],
-      "evilWakeNoOberon": [
-        "Minions of Mordred, open your eyes and look at each other so you know who is on your team."
-      ],
-      "evilWakeWithOberon": [
-        "Minions of Mordred, except for Oberon — open your eyes and look at each other so you know who is on your team."
-      ],
-      "evilClose": [
-        "Minions of Mordred, close your eyes."
-      ],
-      "merlinSeesEvil": [
-        "Merlin, open your eyes.",
-        "Minions of Mordred, put your thumbs up so Merlin can see you.",
-        "Merlin, close your eyes.",
-        "Minions of Mordred, put your thumbs down."
-      ],
-      "merlinSeesEvilWithMordred": [
-        "Merlin, open your eyes.",
-        "Minions of Mordred, except for Mordred himself — put your thumbs up so Merlin can see you.",
-        "Merlin, close your eyes.",
-        "Minions of Mordred, put your thumbs down."
-      ],
-      "percivalBlock": [
-        "Percival, open your eyes.",
-        "Merlin and Morgana, put your thumbs up so Percival can see you.",
-        "Percival, close your eyes.",
-        "Merlin and Morgana, put your thumbs down."
-      ],
-      "percivalOnlyMerlin": [
-        "Percival, open your eyes.",
-        "Merlin, put your thumbs up so Percival can see you.",
-        "Percival, close your eyes.",
-        "Merlin, put your thumbs down."
-      ],
-      "endFirstNight": [
-        "Everyone, put your fists down and open your eyes."
-      ]
-    }
-  }
-  </script>
 
   <script>
     // --- Navbar ---
@@ -274,12 +237,6 @@
         set(k, v) { try { localStorage.setItem(k, v); } catch {} },
         del(k) { try { localStorage.removeItem(k); } catch {} },
       };
-
-      function getRolesConfig() {
-        const el = document.getElementById("rolesData");
-        try { return JSON.parse(el.textContent); }
-        catch (e) { console.error("roles JSON parse failed", e); return null; }
-      }
 
       // ---------- Rendering of controls ----------
       function renderPlayerControls() {
@@ -393,95 +350,271 @@
         status.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold ring-1 ${cls}`;
         status.textContent = label;
 
-        qs("#startBtn").disabled = errors.length > 0;
+        qs("#dealBtn").disabled = errors.length > 0;
         return errors.length === 0;
       }
 
-      // ---------- Script ----------
-      function formatScriptLine(line) {
-        return line.replace(/\b(Everyone|Minions of Mordred|Mordred|Morgana|Oberon|Assassin|Merlin|Percival)\b/g, (m) => {
-          const cls = m === "Everyone" ? "pill-all" : (m === "Merlin" || m === "Percival") ? "pill-good" : "pill-evil";
-          return `<span class="pill ${cls}">${m}</span>`;
+      // ---------- Pass the phone: names, dealing, reveal ----------
+      const NAMES_KEY = "avalonPlayerNames";
+      const DEAL_KEY  = "avalonDeal";
+      const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      let names = [];
+      try { const n = JSON.parse(store.get(NAMES_KEY)); if (Array.isArray(n)) names = n.map(String); } catch {}
+      let deal = null;
+      try { deal = JSON.parse(store.get(DEAL_KEY)); } catch {}
+      if (!deal || !Array.isArray(deal.players)) deal = null;
+
+      const saveNames = () => store.set(NAMES_KEY, JSON.stringify(names));
+      const saveDeal  = () => deal ? store.set(DEAL_KEY, JSON.stringify(deal)) : store.del(DEAL_KEY);
+
+      const ROLE_INFO = {
+        "Merlin":         { team: "good", text: "You know who is evil. Guide Good to victory, but stay hidden: if the Assassin finds you at the end, Evil wins." },
+        "Percival":       { team: "good", text: "Protect Merlin. Help Good without giving Merlin away." },
+        "Loyal Servant":  { team: "good", text: "You have no special knowledge. Watch the votes and quests to work out who is evil." },
+        "Assassin":       { team: "evil", text: "If Good wins three quests, you get one guess at who Merlin is. Guess right and Evil wins." },
+        "Morgana":        { team: "evil", text: "Percival sees you as a possible Merlin. Act like Merlin to confuse them." },
+        "Mordred":        { team: "evil", text: "Merlin can't see you. Use that." },
+        "Oberon":         { team: "evil", text: "You are evil, but you play alone." },
+        "Minion of Mordred": { team: "evil", text: "Sabotage the quests without getting caught." },
+      };
+
+      const setupSignature = () => `${getPlayers()}|${[...collectSelectedRoles()].sort().join(",")}`;
+
+      function randInt(n) {
+        if (window.crypto && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+        return Math.floor(Math.random() * n);
+      }
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+      }
+
+      function renderNameInputs() {
+        const n = getPlayers();
+        const box = qs("#nameInputs");
+        box.innerHTML = Array.from({ length: n }, (_, i) => `
+          <label class="flex items-center gap-3">
+            <span class="shrink-0 w-8 h-8 rounded-full grid place-items-center font-display font-bold text-sm text-gold-300 bg-ink-800 ring-1 ring-gold-500/30">${i + 1}</span>
+            <input type="text" data-i="${i}" value="${esc(names[i] || "")}" placeholder="Player ${i + 1}" maxlength="20" autocomplete="off" autocapitalize="words"
+              class="flex-1 min-w-0 h-12 px-4 rounded-xl bg-ink-800/70 border border-ink-600 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400/70 focus:ring-2 focus:ring-gold-400/30">
+          </label>`).join("");
+      }
+
+      function buildRoleBag() {
+        const sel = collectSelectedRoles();
+        const [goodTotal, evilTotal] = TEAM_SIZES[getPlayers()];
+        const good = ROLES.filter(r => r.team === "good" && sel.has(r.name)).map(r => r.name);
+        const evil = ROLES.filter(r => r.team === "evil" && sel.has(r.name)).map(r => r.name);
+        while (good.length < goodTotal) good.push("Loyal Servant");
+        while (evil.length < evilTotal) evil.push("Minion of Mordred");
+        return [...good, ...evil];
+      }
+
+      function doDeal() {
+        const n = getPlayers();
+        const list = Array.from({ length: n }, (_, i) => (names[i] || "").trim());
+        if (list.some(x => !x)) { qs("#dealMsg").innerHTML = `<span class="text-evil-300">Type a name for every player first.</span>`; return; }
+        const lower = list.map(x => x.toLowerCase());
+        if (new Set(lower).size !== lower.length) { qs("#dealMsg").innerHTML = `<span class="text-evil-300">Two players have the same name. Make them different.</span>`; return; }
+        if (!analyze()) { qs("#dealMsg").innerHTML = `<span class="text-evil-300">Fix the role setup above first.</span>`; return; }
+        const roles = shuffle(buildRoleBag());
+        deal = {
+          sig: setupSignature(),
+          players: list.map((name, i) => ({ name, role: roles[i], team: ROLE_INFO[roles[i]].team })),
+          seen: [],
+          leader: randInt(n),
+        };
+        saveDeal();
+        renderDeal();
+        qs("#dealArea").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderDeal() {
+        const area = qs("#dealArea");
+        const msg = qs("#dealMsg");
+        if (!deal) { area.classList.add("hidden"); msg.textContent = ""; return; }
+        area.classList.remove("hidden");
+        msg.innerHTML = deal.sig !== setupSignature()
+          ? `<span class="text-gold-200/90">⚠️ The players or roles changed since you dealt. Re-deal to use the new setup.</span>`
+          : "";
+
+        const seen = new Set(deal.seen);
+        qs("#seenCount").textContent = `${seen.size} of ${deal.players.length} have looked`;
+        qs("#playerCards").innerHTML = deal.players.map((p, i) => {
+          const done = seen.has(i);
+          return `
+          <button type="button" data-i="${i}" class="player-card relative flex flex-col items-center justify-center gap-2 p-4 min-h-[7.5rem] rounded-xl border transition active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300
+            ${done ? "border-ink-600 bg-ink-800/40 text-slate-500" : "border-gold-400/40 bg-gradient-to-b from-ink-700 to-ink-800 text-slate-100 hover:border-gold-300 shadow-[0_8px_24px_-12px_rgba(233,185,73,.6)]"}">
+            <span class="w-10 h-10 rounded-full grid place-items-center font-display font-black text-lg ${done ? "bg-ink-700 text-slate-500" : "bg-gold-400/15 text-gold-300 ring-1 ring-gold-400/40"}" aria-hidden="true">${done ? "✓" : "?"}</span>
+            <span class="font-semibold text-base break-words max-w-full">${esc(p.name)}</span>
+            <span class="text-xs ${done ? "text-slate-500" : "text-gold-300/80"}">${done ? "Seen · tap to look again" : "Tap to see your role"}</span>
+          </button>`;
+        }).join("");
+
+        const all = qs("#allSeen");
+        if (seen.size === deal.players.length) {
+          all.classList.remove("hidden");
+          all.innerHTML = `<p class="font-display text-gold-200 text-lg">Everyone knows their role.</p>
+            <p class="mt-1 text-slate-300">The first leader is <span class="pill pill-all">${esc(deal.players[deal.leader].name)}</span></p>`;
+        } else {
+          all.classList.add("hidden");
+        }
+      }
+
+      const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base" });
+      const nameList = (arr) => arr.length
+        ? `<ul class="mt-3 flex flex-wrap justify-center gap-2">${arr.map(n => `<li class="px-4 py-2 rounded-xl text-xl font-semibold bg-ink-800 ring-1 ring-ink-600 text-slate-100">${esc(n)}</li>`).join("")}</ul>`
+        : `<p class="mt-3 text-slate-400 italic">Nobody.</p>`;
+
+      // What a player learns on the first night (official rules).
+      function knowledgeHtml(i) {
+        const me = deal.players[i];
+        const others = deal.players.filter((_, k) => k !== i);
+        const has = (role) => deal.players.some(p => p.role === role);
+        const box = (title, body, tone) => `
+          <div class="mt-6 w-full max-w-lg mx-auto p-5 rounded-2xl text-left ${tone === "evil" ? "bg-evil-500/10 ring-1 ring-evil-400/30" : tone === "good" ? "bg-good-500/10 ring-1 ring-good-400/30" : "bg-ink-800/70 ring-1 ring-ink-600"}">
+            <p class="text-center text-sm uppercase tracking-widest font-display ${tone === "evil" ? "text-evil-300" : tone === "good" ? "text-good-300" : "text-gold-300"}">${title}</p>
+            <div class="text-center">${body}</div>
+          </div>`;
+
+        if (me.role === "Merlin") {
+          const seen = others.filter(p => p.team === "evil" && p.role !== "Mordred").map(p => p.name).sort(byName);
+          const note = has("Mordred") ? `<p class="mt-3 text-sm text-slate-400">Mordred is also evil, but hidden from you.</p>` : "";
+          return box("These players are evil", nameList(seen) + note, "evil");
+        }
+        if (me.role === "Percival") {
+          const cands = others.filter(p => p.role === "Merlin" || p.role === "Morgana").map(p => p.name).sort(byName);
+          if (has("Morgana")) return box("One is Merlin, one is Morgana", nameList(cands) + `<p class="mt-3 text-sm text-slate-400">You don't know which is which.</p>`, "good");
+          return box("This is Merlin", nameList(cands), "good");
+        }
+        if (me.role === "Oberon") {
+          return box("You play alone", `<p class="mt-3 text-slate-300">You don't know the other Minions of Mordred, and they don't know you. Merlin can see you.</p>`, "evil");
+        }
+        if (me.team === "evil") {
+          const mates = others.filter(p => p.team === "evil" && p.role !== "Oberon").map(p => p.name).sort(byName);
+          const note = has("Oberon") ? `<p class="mt-3 text-sm text-slate-400">Oberon is also evil, but you don't know who.</p>` : "";
+          return box("Your fellow Minions of Mordred", nameList(mates) + note, "evil");
+        }
+        return box("What you know", `<p class="mt-3 text-slate-300">Nothing yet. Trust carefully.</p>`, "none");
+      }
+
+      const reveal = {
+        i: -1, stage: "",
+        el: () => qs("#reveal"),
+        open(i) {
+          this.i = i;
+          this.el().classList.remove("hidden"); this.el().classList.add("flex");
+          document.body.style.overflow = "hidden";
+          this.ask();
+        },
+        ask() {
+          const p = deal.players[this.i];
+          const again = deal.seen.includes(this.i);
+          this.stage = "ask";
+          qs("#revealTitle").textContent = "Pass the phone";
+          qs("#revealBody").innerHTML = `
+            <p class="text-slate-400 text-lg">Hand the phone to</p>
+            <p class="mt-2 font-display font-black text-5xl sm:text-6xl title-gold break-words max-w-full">${esc(p.name)}</p>
+            <p class="mt-6 text-slate-400 max-w-sm">Only ${esc(p.name)} should look at the screen.</p>
+            ${again ? `<p class="mt-3 text-sm text-gold-200/80">You've already looked once.</p>` : ""}`;
+          qs("#revealBtn").textContent = `I'm ${p.name} — show me`;
+          qs("#revealBtn").focus();
+        },
+        show() {
+          const p = deal.players[this.i];
+          const info = ROLE_INFO[p.role];
+          const evil = p.team === "evil";
+          this.stage = "show";
+          qs("#revealTitle").textContent = p.name;
+          const ring = evil ? "ring-evil-400/60 from-evil-500/40 to-evil-500/5 text-evil-300" : "ring-good-400/60 from-good-500/40 to-good-500/5 text-good-300";
+          const img = ROLES.some(r => r.name === p.role)
+            ? `<img src="img/avalon/${p.role.toLowerCase()}.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">` : "";
+          qs("#revealBody").innerHTML = `
+            <div class="py-6 w-full">
+              <span class="relative mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden grid place-items-center bg-gradient-to-b ring-4 font-display font-black text-5xl ${ring}" aria-hidden="true">${p.role[0]}${img}</span>
+              <p class="mt-5 text-sm uppercase tracking-[0.3em] font-display ${evil ? "text-evil-400" : "text-good-400"}">${evil ? "Minions of Mordred · Evil" : "Loyal Servants of Arthur · Good"}</p>
+              <p class="mt-1 font-display font-black text-4xl sm:text-5xl ${evil ? "text-evil-300" : "text-good-300"}">${esc(p.role)}</p>
+              <p class="mt-3 text-slate-300 max-w-md mx-auto">${info.text}</p>
+              ${knowledgeHtml(this.i)}
+            </div>`;
+          qs("#revealBtn").textContent = "Done — hide it and pass on";
+          qs("#revealBtn").focus();
+        },
+        done() {
+          if (!deal.seen.includes(this.i)) deal.seen.push(this.i);
+          saveDeal();
+          this.close();
+        },
+        close() {
+          qs("#revealBody").innerHTML = "";
+          this.el().classList.add("hidden"); this.el().classList.remove("flex");
+          document.body.style.overflow = "";
+          this.stage = ""; this.i = -1;
+          renderDeal();
+        },
+        next() { this.stage === "ask" ? this.show() : this.done(); },
+      };
+
+      function bindDeal() {
+        renderNameInputs();
+        renderDeal();
+
+        qs("#nameInputs").addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.i);
+          if (Number.isInteger(i)) { names[i] = e.target.value; saveNames(); }
+        });
+        qs("#nameInputs").addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          const nextInput = qs(`#nameInputs input[data-i="${Number(e.target.dataset.i) + 1}"]`);
+          nextInput ? nextInput.focus() : qs("#dealBtn").focus();
+        });
+        qs("#clearNamesBtn").addEventListener("click", () => { names = []; saveNames(); renderNameInputs(); });
+
+        qs("#dealBtn").addEventListener("click", () => {
+          if (deal && deal.seen.length && !confirm("Deal again? Everyone will get a new role.")) return;
+          doDeal();
+        });
+        qs("#redealBtn").addEventListener("click", () => {
+          if (confirm("Deal again? Everyone will get a new role.")) doDeal();
+        });
+        qs("#endDealBtn").addEventListener("click", () => {
+          if (confirm("Clear this deal? The roles will be forgotten.")) { deal = null; saveDeal(); renderDeal(); }
+        });
+        qs("#playerCards").addEventListener("click", (e) => {
+          const card = e.target.closest(".player-card");
+          if (card) reveal.open(Number(card.dataset.i));
+        });
+
+        qs("#revealBtn").addEventListener("click", () => reveal.next());
+        qs("#closeReveal").addEventListener("click", () => reveal.close());
+        document.addEventListener("keydown", (e) => {
+          if (qs("#reveal").classList.contains("hidden")) return;
+          if (e.key === "Escape") { e.preventDefault(); reveal.close(); }
+        });
+        // If the phone is locked or the app is switched away, hide the role.
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden" && reveal.stage === "show") reveal.close();
         });
       }
 
-      function buildFirstNight(selected, cfg) {
-        const p = cfg.scriptPieces;
-        const out = [...p.baseFirstNight];
-        out.push(...(selected.has("Oberon") ? p.evilWakeWithOberon : p.evilWakeNoOberon));
-        out.push(...p.evilClose);
-        if (selected.has("Merlin")) out.push(...(selected.has("Mordred") ? p.merlinSeesEvilWithMordred : p.merlinSeesEvil));
-        if (selected.has("Percival")) out.push(...(selected.has("Morgana") ? p.percivalBlock : p.percivalOnlyMerlin));
-        out.push(...p.endFirstNight);
-        return out;
-      }
-
-      function renderList(lines) {
-        qs("#firstNightList").innerHTML = lines.map((line, i) => `
-          <li class="step flex gap-4 items-start p-3 sm:p-4 rounded-xl border border-transparent hover:border-ink-600 hover:bg-ink-800/40 cursor-pointer transition" data-i="${i}">
-            <span class="shrink-0 w-8 h-8 rounded-full grid place-items-center font-display font-bold text-sm text-gold-300 bg-ink-800 ring-1 ring-gold-500/30">${i + 1}</span>
-            <span class="text-lg sm:text-xl leading-relaxed text-slate-200 pt-0.5">${formatScriptLine(line)}</span>
-          </li>`).join("");
-      }
-
-      // ---------- Narrator ----------
-      const narrator = {
-        lines: [], i: 0, wakeLock: null,
-        el: null,
-
-        open(lines, start = 0) {
-          this.lines = lines; this.el = qs("#narrator");
-          this.el.classList.remove("hidden"); this.el.classList.add("flex");
-          document.body.style.overflow = "hidden";
-          this.requestWakeLock();
-          this.show(start);
-          qs("#nextBtn").focus();
-        },
-        close() {
-          this.el.classList.add("hidden"); this.el.classList.remove("flex");
-          document.body.style.overflow = "";
-          if (this.wakeLock) { this.wakeLock.release().catch(() => {}); this.wakeLock = null; }
-          qsa(".step").forEach(s => s.classList.remove("is-current"));
-          qs("#startBtn").focus();
-        },
-        show(i) {
-          this.i = Math.max(0, Math.min(i, this.lines.length - 1));
-          const lineEl = qs("#narratorLine");
-          lineEl.classList.add("out");
-          setTimeout(() => {
-            lineEl.innerHTML = formatScriptLine(this.lines[this.i]);
-            lineEl.classList.remove("out");
-          }, 120);
-          const last = this.i === this.lines.length - 1;
-          qs("#narratorCount").textContent = `STEP ${this.i + 1} OF ${this.lines.length}`;
-          qs("#narratorBar").style.width = `${((this.i + 1) / this.lines.length) * 100}%`;
-          qs("#prevBtn").disabled = this.i === 0;
-          qs("#nextBtn").textContent = last ? "Finish ✓" : "Next →";
-          qsa(".step").forEach((s, k) => s.classList.toggle("is-current", k === this.i));
-        },
-        next() { if (this.i >= this.lines.length - 1) return this.close(); this.show(this.i + 1); },
-        prev() { if (this.i > 0) this.show(this.i - 1); },
-        async requestWakeLock() {
-          try { if ("wakeLock" in navigator) this.wakeLock = await navigator.wakeLock.request("screen"); } catch {}
-        },
-      };
-
       // ---------- Init ----------
       function init() {
-        const cfg = getRolesConfig();
-        if (!cfg) return;
-
         renderPlayerControls();
         renderRoleTiles();
         loadState();
 
-        let lines = [];
+        let shownCount = 0;
         const refresh = () => {
           analyze();
-          lines = buildFirstNight(collectSelectedRoles(), cfg);
-          renderList(lines);
+          if (shownCount && shownCount !== getPlayers()) renderNameInputs();
+          shownCount = getPlayers();
+          renderDeal();
         };
         refresh();
+        bindDeal();
 
         qs("#roleForm").addEventListener("change", () => { saveState(); refresh(); });
         qs("#playerSeg").addEventListener("change", () => { saveState(); refresh(); });
@@ -490,31 +623,6 @@
           store.del(STORAGE_KEY); store.del(PLAYERS_KEY);
           applyState(["Merlin", "Assassin"], 5);
           refresh();
-        });
-
-        qs("#startBtn").addEventListener("click", () => narrator.open(lines, 0));
-        qs("#firstNightList").addEventListener("click", (e) => {
-          const li = e.target.closest(".step");
-          if (li && !qs("#startBtn").disabled) narrator.open(lines, Number(li.dataset.i));
-        });
-
-        qs("#nextBtn").addEventListener("click", () => narrator.next());
-        qs("#prevBtn").addEventListener("click", () => narrator.prev());
-        qs("#narratorStage").addEventListener("click", () => narrator.next());
-        qs("#closeNarrator").addEventListener("click", () => narrator.close());
-
-        document.addEventListener("keydown", (e) => {
-          if (qs("#narrator").classList.contains("hidden")) return;
-          if (e.key === "Escape") { e.preventDefault(); narrator.close(); }
-          else if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
-            if (e.target.tagName === "BUTTON" && e.target.id !== "narratorStage" && e.key !== "ArrowRight") return;
-            e.preventDefault(); narrator.next();
-          }
-          else if (e.key === "ArrowLeft") { e.preventDefault(); narrator.prev(); }
-        });
-
-        document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible" && !qs("#narrator").classList.contains("hidden")) narrator.requestWakeLock();
         });
       }
 

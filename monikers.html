@@ -81,7 +81,31 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size
 .rounds{display:grid;gap:8px}
 .rounds div{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center}
 .rounds b{font:400 1.3rem var(--font-display);text-align:center}
-.timer{font:400 4rem/1 var(--font-display);text-align:center;font-variant-numeric:tabular-nums}
+.timer{font:400 2.2rem/1 var(--font-display);text-align:center;font-variant-numeric:tabular-nums}
+/* timer row: [arrow bar] 42 [arrow bar] — bars shrink toward the number */
+.clockrow{display:flex;align-items:center;gap:10px}
+.clockrow .timer{min-width:2.4ch}
+.cbar{flex:1;height:14px;display:flex}
+.cbar.l{justify-content:flex-end} .cbar.r{justify-content:flex-start}
+.cbar i{display:block;height:100%;background:var(--ink);transition:width .25s linear}
+.cbar.l i{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.cbar.r i{clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.clockrow:has(.timer.low) .cbar i{background:var(--red)}
+/* full-screen card while a turn is running */
+main.turnview{height:calc(100dvh - 4rem);padding-block:8px 10px;gap:10px;margin-inline:-10px}
+.turnview .swipe{flex:1;min-height:0;display:flex}
+.turnview .swipe .tag{flex:1;display:flex;flex-direction:column;min-height:0}
+.turnview .tag .body{flex:1;justify-content:center;min-height:0;overflow:auto}
+.turnview .tag .name{font-size:clamp(2.4rem,11vw,3.8rem)}
+.turnview .tag .desc{font-size:1.1rem}
+.turnview .tag .divider{margin-top:0}
+.swipe{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.swipe:active{cursor:grabbing}
+.stamp{position:absolute;top:26px;z-index:2;padding:4px 10px;border:3px solid;border-radius:8px;font:400 1.5rem/1 var(--font-display);letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
+.stamp.got{left:18px;color:var(--green);border-color:var(--green);transform:rotate(-12deg)}
+.stamp.skip{right:18px;color:var(--red);border-color:var(--red);transform:rotate(12deg)}
+.swipehint{display:flex;justify-content:space-between;color:var(--muted);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.swipehint .g{color:var(--green)} .swipehint .s{color:var(--red)}
 .timer.low{color:var(--red)}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ink);transition:width .25s linear}
@@ -299,9 +323,9 @@ function tick(){
   timerId=setInterval(()=>{
     if(!G||G.phase!=='turn'){clearInterval(timerId);return}
     const left=Math.max(0,(G.endsAt-Date.now())/1000);
-    const el=document.getElementById('clock'),bar=document.getElementById('clockbar');
+    const el=document.getElementById('clock');
     if(el){el.textContent=Math.ceil(left);el.classList.toggle('low',left<=10)}
-    if(bar)bar.style.width=(left/G.dur*100)+'%';
+    document.querySelectorAll('.clockbar').forEach(b=>b.style.width=(left/G.dur*100)+'%');
     const s=Math.ceil(left);
     if(s<=5&&s>0&&s!==tick.last){beep(700,.05)}tick.last=s;
     if(left<=0){clearInterval(timerId);G.remaining=0;endTurn(true)}
@@ -388,14 +412,13 @@ function vGame(){
     const card=G.cards[G.pile[0]];
     const leftS=G.phase==='turn'?Math.ceil(Math.max(0,(G.endsAt-Date.now())/1000)):G.remaining;
     return `${scoreline()}
-    <div id="clock" class="timer ${leftS<=10?'low':''}">${leftS}</div>
-    <div class="bar"><i id="clockbar" style="width:${leftS/G.dur*100}%"></i></div>
+    <div class="clockrow"><div class="cbar l"><i class="clockbar" style="width:${leftS/G.dur*100}%"></i></div><div id="clock" class="timer ${leftS<=10?'low':''}">${leftS}</div><div class="cbar r"><i class="clockbar" style="width:${leftS/G.dur*100}%"></i></div></div>
     ${G.phase==='paused'
       ?`<section class="panel" style="text-align:center"><h2>Paused</h2><p class="muted">The card is hidden while paused.</p></section>
         <button class="btn primary big" data-a="resumeTurn">Resume · ${G.remaining}s left</button>
         <button class="btn ghost" data-a="endNow">End turn now</button>`
-      :`${tagHTML(card,teamClass(t),RULES[G.round][0])}
-        <div class="actions"><button class="btn" data-a="skip" ${left<2?'disabled':''}>Skip</button><button class="btn got" data-a="got">Got it</button></div>
+      :`<div class="swipe" id="swipe"><span class="stamp got">GOT IT</span><span class="stamp skip">SKIP</span>${tagHTML(card,teamClass(t),RULES[G.round][0])}</div>
+        <div class="swipehint"><span class="s">${left<2?'Last card':'← Swipe to skip'}</span><span class="g">Got it, swipe →</span></div>
         <div class="row" style="justify-content:space-between">
           <button class="btn small ghost" data-a="undo" ${G.turnGot.length?'':'disabled'}>Undo last (${G.turnGot.length})</button>
           <span class="muted" style="font-variant-numeric:tabular-nums">${left} left</span>
@@ -500,6 +523,7 @@ function render(){
   const app=document.getElementById('app');
   if(view==='game'&&!G)view='home';
   app.innerHTML=view==='home'?vHome():view==='setup'?vSetup():view==='library'?vLibrary():vGame();
+  app.classList.toggle('turnview',view==='game'&&!!G&&G.phase==='turn');
 }
 
 /* ---------- events ---------- */
@@ -603,6 +627,46 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='cName'){e.preventDefault();document.querySelector('[data-a="addCard"]')?.click()}
+});
+/* ---------- swipe cards: right = got it, left = skip ---------- */
+const SWIPE_MIN=90;let sw=null;
+function setStamps(el,dx){
+  const g=el.querySelector('.stamp.got'),k=el.querySelector('.stamp.skip');
+  if(g)g.style.opacity=Math.max(0,Math.min(1,dx/SWIPE_MIN));
+  if(k)k.style.opacity=Math.max(0,Math.min(1,-dx/SWIPE_MIN));
+}
+function canSkip(){return G&&G.phase==='turn'&&G.pile.length>=2}
+function flyOut(el,dir,fn){
+  el.dataset.flying='1';setStamps(el,dir*SWIPE_MIN);
+  el.style.transition='transform .18s ease-in,opacity .18s ease-in';
+  el.style.transform=`translateX(${dir*window.innerWidth}px) rotate(${dir*25}deg)`;el.style.opacity='0';
+  setTimeout(fn,170);
+}
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('#swipe');
+  if(!el||el.dataset.flying||!G||G.phase!=='turn'||e.button>0)return;
+  sw={el,id:e.pointerId,x0:e.clientX,dx:0};
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  el.style.transition='none';
+});
+document.addEventListener('pointermove',e=>{
+  if(!sw||e.pointerId!==sw.id)return;
+  let dx=e.clientX-sw.x0;if(dx<0&&!canSkip())dx/=4; // resist: nothing to skip to
+  sw.dx=dx;sw.el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;setStamps(sw.el,dx);
+});
+function endSwipe(e){
+  if(!sw||e.pointerId!==sw.id)return;
+  const {el,dx}=sw;sw=null;
+  if(dx>SWIPE_MIN&&G&&G.phase==='turn')flyOut(el,1,gotIt);
+  else if(dx<-SWIPE_MIN&&canSkip())flyOut(el,-1,skip);
+  else{el.style.transition='transform .2s ease';el.style.transform='';setStamps(el,0)}
+}
+document.addEventListener('pointerup',endSwipe);document.addEventListener('pointercancel',endSwipe);
+document.addEventListener('keydown',e=>{
+  if(view!=='game'||!G||G.phase!=='turn'||e.target.closest('input,textarea'))return;
+  const el=document.getElementById('swipe');if(!el||el.dataset.flying)return;
+  if(e.key==='ArrowRight'){e.preventDefault();flyOut(el,1,gotIt)}
+  else if(e.key==='ArrowLeft'&&canSkip()){e.preventDefault();flyOut(el,-1,skip)}
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G&&G.phase==='turn'){wake=null;lockScreen()}});
 

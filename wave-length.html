@@ -34,7 +34,7 @@
     .btn-sm{padding:9px 18px;font-size:.85rem;border-radius:5px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;backdrop-filter:blur(8px)}
     .card.active-card{border-color:var(--gold)!important;box-shadow:0 0 24px rgba(232,184,75,.15)}
-    .score-num{font-family:'Cormorant Garamond',serif;font-size:4rem;font-weight:700;line-height:1}
+    .score-num{font-family:'Cormorant Garamond',serif;font-size:2.25rem;font-weight:700;line-height:1}
     .progress-track{background:rgba(255,255,255,.07);border-radius:100px;height:6px;overflow:hidden}
     .progress-fill{height:100%;border-radius:100px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
     .pt-fill-1{background:linear-gradient(90deg,var(--teal),#6ee7e0)}
@@ -42,7 +42,7 @@
     .icon-btn{width:40px;height:40px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-size:1.1rem}
     .icon-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
     .icon-btn:disabled{opacity:.28;cursor:not-allowed}
-    .team-name-input{background:transparent;border:none;border-bottom:1px dashed rgba(240,236,224,.25);color:inherit;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;text-align:center;width:100%;outline:none;padding:2px 4px}
+    .team-name-input{background:transparent;border:none;border-bottom:1px dashed rgba(240,236,224,.25);color:inherit;font-family:'Cormorant Garamond',serif;font-size:1.1rem;min-width:0;font-weight:600;text-align:center;width:100%;outline:none;padding:2px 4px}
     .team-name-input:focus{border-bottom-color:var(--gold)}
     .concept-input{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:7px;color:var(--cream);font-family:'Outfit',sans-serif;padding:10px 14px;text-align:center;outline:none;width:100%;font-size:.9rem;transition:border-color .2s}
     .concept-input:focus{border-color:var(--gold)}
@@ -50,11 +50,11 @@
     .winner-banner{background:linear-gradient(135deg,var(--gold),#f5d070);color:#070c18;border-radius:12px;animation:pulseGold 2.2s ease-in-out infinite}
     @keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(232,184,75,.4)}50%{box-shadow:0 0 0 14px rgba(232,184,75,0)}}
     .catchup-alert{background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.3);border-radius:8px;animation:fadeUp .3s ease}
-    .dial-wrap{position:relative;width:100%;max-width:360px;margin:0 auto;touch-action:none}
+    .dial-wrap{position:relative;width:100%;max-width:560px;margin:0 auto;touch-action:none}
     .dial-svg{width:100%;cursor:grab;display:block}
     .dial-svg:active{cursor:grabbing}
     ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(232,184,75,.25);border-radius:2px}
-    @media(max-width:400px){.score-num{font-size:3rem}}
+    @media(max-width:400px){.score-num{font-size:2rem}}
     .peek-btn{touch-action: none; user-select: none; border-style: dashed;}
   </style>
 </head>
@@ -84,9 +84,9 @@
 </div>
 
 <div id="page-game" class="page">
-  <div class="max-w-lg mx-auto px-4 pb-16">
+  <div class="max-w-xl mx-auto px-4 pb-16">
 
-    <div class="flex items-center justify-between pt-5 pb-4">
+    <div class="flex items-center justify-between pt-3 pb-2">
       <button class="btn-ghost btn-sm" onclick="showPage('home')">← Home</button>
       <div class="flex items-center gap-2">
         <button class="icon-btn" id="btn-undo" disabled onclick="undo()" title="Undo">
@@ -111,44 +111,39 @@
       ⚡ <strong>Catch-up rule!</strong> Scored 4 while losing — stay on the same team!
     </div>
 
-    <div class="text-center mb-4">
+    <div class="flex items-baseline justify-center gap-3 mb-2">
       <p class="text-xs tracking-widest" style="color:var(--muted);letter-spacing:.15em">ROUND <span id="round-num">1</span></p>
-      <p id="active-label" class="mt-1 text-sm font-medium" style="color:var(--gold)"></p>
+      <p id="active-label" class="text-sm font-medium" style="color:var(--gold)"></p>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 mb-5">
-      <div id="card-t1" class="card active-card p-4 text-center transition-all duration-300">
-        <input class="team-name-input mb-2" id="name-t1" value="Left Brain" onchange="updateName(1, this.value)" maxlength="14">
-        <div class="score-num mt-1" id="score-t1" style="color:var(--teal)">0</div>
-        <div class="progress-track mt-4">
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <div id="card-t1" class="card active-card px-3 py-2 transition-all duration-300">
+        <div class="flex items-center gap-2">
+          <input class="team-name-input flex-1" style="text-align:left" id="name-t1" value="Left Brain" onchange="updateName(1, this.value)" maxlength="14">
+          <div class="score-num" id="score-t1" style="color:var(--teal)">0</div>
+        </div>
+        <div class="progress-track mt-2">
           <div class="progress-fill pt-fill-1" id="prog-t1" style="width:0%"></div>
         </div>
       </div>
-      <div id="card-t2" class="card p-4 text-center transition-all duration-300">
-        <input class="team-name-input mb-2" id="name-t2" value="Right Brain" onchange="updateName(2, this.value)" maxlength="14">
-        <div class="score-num mt-1" id="score-t2" style="color:var(--red)">1</div>
-        <div class="progress-track mt-4">
+      <div id="card-t2" class="card px-3 py-2 transition-all duration-300">
+        <div class="flex items-center gap-2">
+          <input class="team-name-input flex-1" style="text-align:left" id="name-t2" value="Right Brain" onchange="updateName(2, this.value)" maxlength="14">
+          <div class="score-num" id="score-t2" style="color:var(--red)">1</div>
+        </div>
+        <div class="progress-track mt-2">
           <div class="progress-fill pt-fill-2" id="prog-t2" style="width:10%"></div>
         </div>
       </div>
     </div>
 
     <div class="card p-4 mb-4">
-      <div class="flex items-center justify-between mb-4">
-        <p class="text-xs" style="color:var(--muted);letter-spacing:.1em">SPECTRUM DIAL</p>
-        <div class="flex gap-2">
-          <button class="btn-ghost py-1 px-3 text-xs" style="border-color:var(--teal); color:var(--teal);" onclick="generateCard()">🃏 New Card</button>
-          <button class="btn-ghost py-1 px-3 text-xs" style="border-color:var(--gold); color:var(--gold);" onclick="generateTarget()">🎯 Spin Target</button>
-        </div>
-      </div>
-      
-            <div id="controls-active" class="flex flex-col gap-3 mt-4">
-        <button class="btn-ghost btn-sm peek-btn" 
-                id="btn-peek"
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button class="btn-ghost py-2 px-1 text-xs" style="border-color:var(--teal); color:var(--teal);" onclick="generateCard()">🃏 New Card</button>
+        <button class="btn-ghost py-2 px-1 text-xs" style="border-color:var(--gold); color:var(--gold);" onclick="generateTarget()">🎯 Spin Target</button>
+        <button class="btn-ghost py-2 px-1 text-xs peek-btn" id="btn-peek" title="Press &amp; hold to peek at the target (Psychic only)"
                 onmousedown="startPeek(event)" onmouseup="endPeek(event)" onmouseleave="endPeek(event)"
-                ontouchstart="startPeek(event)" ontouchend="endPeek(event)" ontouchcancel="endPeek(event)">
-          👁️ Press & Hold to Peek Target (Psychic)
-        </button>
+                ontouchstart="startPeek(event)" ontouchend="endPeek(event)" ontouchcancel="endPeek(event)">👁️ Hold to Peek</button>
       </div>
 
       <div class="dial-wrap" id="dial-wrap">
@@ -175,12 +170,29 @@
             <path id="wedge-4" fill="#4ecdc4" fill-opacity="1"/>
           </g>
 
-          <g stroke="rgba(255,255,255,0.4)" stroke-width="2">
-            <line x1="160" y1="10" x2="160" y2="22"/>
-            <line x1="85" y1="28" x2="91" y2="38"/>
-            <line x1="235" y1="28" x2="229" y2="38"/>
-            <line x1="32" y1="93" x2="44" y2="96"/>
-            <line x1="288" y1="93" x2="276" y2="96"/>
+          <!-- 10 sections (1 = far left, 10 = far right), 18° each -->
+          <g stroke="rgba(255,255,255,0.22)" stroke-width="1.2">
+            <line x1="122.0" y1="147.6" x2="17.3" y2="113.6"/>
+            <line x1="127.6" y1="136.5" x2="38.6" y2="71.8"/>
+            <line x1="136.5" y1="127.6" x2="71.8" y2="38.6"/>
+            <line x1="147.6" y1="122.0" x2="113.6" y2="17.3"/>
+            <line x1="160.0" y1="120.0" x2="160.0" y2="10.0"/>
+            <line x1="172.4" y1="122.0" x2="206.4" y2="17.3"/>
+            <line x1="183.5" y1="127.6" x2="248.2" y2="38.6"/>
+            <line x1="192.4" y1="136.5" x2="281.4" y2="71.8"/>
+            <line x1="198.0" y1="147.6" x2="302.7" y2="113.6"/>
+          </g>
+          <g id="dial-numbers" font-family="Outfit,sans-serif" font-size="13" font-weight="700" fill="rgba(240,236,224,0.9)" text-anchor="middle" dominant-baseline="central" stroke="#070c18" stroke-width="3" paint-order="stroke" pointer-events="none">
+            <text x="31.6" y="139.7">1</text>
+            <text x="44.2" y="101.0">2</text>
+            <text x="68.1" y="68.1">3</text>
+            <text x="101.0" y="44.2">4</text>
+            <text x="139.7" y="31.6">5</text>
+            <text x="180.3" y="31.6">6</text>
+            <text x="219.0" y="44.2">7</text>
+            <text x="251.9" y="68.1">8</text>
+            <text x="275.8" y="101.0">9</text>
+            <text x="288.4" y="139.7">10</text>
           </g>
           <path d="M85,160 A75,75 0 0,1 235,160" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,4"/>
           
@@ -394,9 +406,14 @@ function generateCard(){
   saveState(); renderGame();
 }
 
+// ═══ 1-10 SECTIONS ═══ (each section is 18°; section 1 = far left, 10 = far right)
+function sectionOf(deg){ return Math.max(1, Math.min(10, Math.floor(deg / 18) + 1)); }
+function sectionCenter(sec){ return (sec - 1) * 18 + 9; }
+function snapAngle(deg){ return sectionCenter(sectionOf(deg)); }
+
 function generateTarget(){
   state.history.push(getSnapshot()); state.future=[];
-  state.targetAngle = Math.floor(Math.random() * 120) + 30; // Between 30 and 150
+  state.targetAngle = sectionCenter(Math.floor(Math.random() * 10) + 1); // random section 1-10
   state.isScored = false; state.dialAngle = 90; state.oppAwarded = false;
   saveState(); renderGame();
 }
@@ -418,11 +435,11 @@ function revealAndScore(){
   state.isScored = true;
   state.oppAwarded = false;
   
-  const diff = Math.abs(state.targetAngle - state.dialAngle);
+  const diff = Math.abs(sectionOf(state.targetAngle) - sectionOf(state.dialAngle));
   let pts = 0;
-  if (diff <= 5) pts = 4;
-  else if (diff <= 15) pts = 3;
-  else if (diff <= 25) pts = 2;
+  if (diff === 0) pts = 4;       // same section
+  else if (diff === 1) pts = 3;  // one section away
+  else if (diff === 2) pts = 2;  // two sections away
   
   state.earnedPts = pts;
   
@@ -453,12 +470,15 @@ function describeArc(x, y, radius, startAngleDeg, endAngleDeg){
     return ["M", x, y, "L", s.x, s.y, "A", radius, radius, 0, "0", 0, e.x, e.y, "Z"].join(" ");
 }
 function updateWedges(t) {
-  const CX = 160, CY = 160, R = 150;
-  document.getElementById('wedge-2a').setAttribute('d', describeArc(CX, CY, R, t-25, t-15));
-  document.getElementById('wedge-2b').setAttribute('d', describeArc(CX, CY, R, t+15, t+25));
-  document.getElementById('wedge-3a').setAttribute('d', describeArc(CX, CY, R, t-15, t-5));
-  document.getElementById('wedge-3b').setAttribute('d', describeArc(CX, CY, R, t+5, t+15));
-  document.getElementById('wedge-4').setAttribute('d', describeArc(CX, CY, R, t-5, t+5));
+  const CX = 160, CY = 160, R = 150, T = sectionOf(t);
+  const set = (id, sec) => {
+    const el = document.getElementById(id);
+    if (sec < 1 || sec > 10) { el.setAttribute('d', ''); return; } // off the dial
+    el.setAttribute('d', describeArc(CX, CY, R, (sec - 1) * 18, sec * 18));
+  };
+  set('wedge-2a', T - 2); set('wedge-2b', T + 2);
+  set('wedge-3a', T - 1); set('wedge-3b', T + 1);
+  set('wedge-4', T);
 }
 
 // ═══ RENDER ═══
@@ -535,11 +555,14 @@ function renderGame(){
     scoredPanel.classList.add('hidden');
   }
 
+  state.dialAngle = snapAngle(state.dialAngle);
+  state.targetAngle = snapAngle(state.targetAngle);
   updateDialNeedle(state.dialAngle);
 }
 
 // ═══ DIAL EVENTS ═══
 function updateDialNeedle(deg){
+  deg = snapAngle(deg);
   const rad=(180-deg)*Math.PI/180;
   const tipX = 160 + 155 * Math.cos(rad); const tipY = 160 - 155 * Math.sin(rad);
   const needle = document.getElementById('dial-needle'); const handle = document.getElementById('dial-handle');
@@ -565,7 +588,7 @@ function initDial(){
   function onMove(clientX,clientY){
     if(!dragging || state.isScored) return;
     const deg=getAngle(clientX,clientY);
-    if(deg!==null){ state.dialAngle=deg; updateDialNeedle(deg); }
+    if(deg!==null){ const snapped=snapAngle(deg); if(snapped!==state.dialAngle){ state.dialAngle=snapped; updateDialNeedle(snapped); } }
   }
 
   svg.addEventListener('mousedown',e=>{if(!state.isScored){dragging=true;e.preventDefault();}});
