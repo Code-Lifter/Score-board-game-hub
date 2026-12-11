@@ -212,7 +212,7 @@
                 <div class="pt-4 border-t border-slate-800">
                     <label class="block text-xs text-red-600 uppercase mb-2">Stress Limit (Case Threshold)</label>
                     <div class="flex items-center bg-slate-800 border border-red-900/50 p-2 rounded">
-                        <input type="range" min="1" max="10" value="5" class="w-full accent-red-500 mr-4" oninput="document.getElementById('setup-stress-val').innerText = this.value; STATE.stressLimit = parseInt(this.value)">
+                        <input type="range" id="stress-limit-input" min="1" max="10" value="5" class="w-full accent-red-500 mr-4" oninput="document.getElementById('setup-stress-val').innerText = this.value; STATE.stressLimit = parseInt(this.value)">
                         <span id="setup-stress-val" class="text-xl font-bold text-red-500 w-8 text-center">5</span>
                     </div>
                 </div>
@@ -373,9 +373,14 @@
         <div class="border-t-2 border-b-2 border-red-600 py-4 px-12 mb-8 bg-red-900/20">
             <p class="text-xl md:text-2xl text-red-300 font-mono text-center">STRESS LIMIT EXCEEDED</p>
         </div>
-        <button onclick="wipeMemory()" class="bg-red-700 hover:bg-red-600 text-white px-8 py-3 rounded font-bold tracking-widest border border-red-500 shadow-[0_4px_0_rgba(153,27,27,1)] active:translate-y-1 active:shadow-none">
-            REBOOT SYSTEM
-        </button>
+        <div class="flex gap-3">
+            <button onclick="undo()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-3 rounded font-bold tracking-widest border border-slate-500 shadow-[0_4px_0_rgba(0,0,0,0.6)] active:translate-y-1 active:shadow-none">
+                ↶ UNDO
+            </button>
+            <button onclick="wipeMemory()" class="bg-red-700 hover:bg-red-600 text-white px-8 py-3 rounded font-bold tracking-widest border border-red-500 shadow-[0_4px_0_rgba(153,27,27,1)] active:translate-y-1 active:shadow-none">
+                REBOOT SYSTEM
+            </button>
+        </div>
     </div>
 
     <template id="svg-research"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-white drop-shadow"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg></template>
@@ -389,10 +394,10 @@
 
         // --- Navbar ---
   fetch('nav.html')
-    .then(response => response.text())
+    .then(response => response.ok ? response.text() : '')
     .then(data => {
       document.getElementById('nav-placeholder').innerHTML = data;
-    });
+    }).catch(() => {});
         // --- MASTER STATE & HISTORY ---
         let STATE = {
             day: 1, maxDays: 3, time: 480, location: 'Headquarters', stressLimit: 5,
@@ -408,13 +413,6 @@
         let globalZ = 10;
 
         // --- CORE SYSTEM & MEMORY ---
-        function wipeMemory() {
-            if(confirm("WARNING: This will permanently erase current case data. Proceed?")) {
-                localStorage.removeItem('antaresCase');
-                localStorage.removeItem('antaresHistory');
-                location.reload();
-            }
-        }
 
         function saveState(pushToHistory = true) {
             if (pushToHistory) {
@@ -456,11 +454,29 @@
             updateUndoUI();
         }
 
+        // Keep a token fully on the desk (tokens are 48px)
+        const TOKEN_SIZE = 48;
+        function clampToDesk(x, y) {
+            const desk = document.getElementById('active-desk');
+            const w = desk.clientWidth, h = desk.clientHeight;
+            return {
+                x: Math.max(0, Math.min(x, w - TOKEN_SIZE)),
+                y: Math.max(0, Math.min(y, h - TOKEN_SIZE))
+            };
+        }
+        function randomDeskSpot() {
+            const desk = document.getElementById('active-desk');
+            return clampToDesk(Math.random() * (desk.clientWidth - 100) + 20, Math.random() * (desk.clientHeight - 100) + 50);
+        }
+
         function rebuildDeskFromState() {
             const surface = document.getElementById('desk-surface');
             surface.innerHTML = '';
             globalZ = 10;
-            STATE.tokens.forEach(t => renderPhysicalToken(t));
+            STATE.tokens.forEach(t => {
+                const p = clampToDesk(t.x, t.y); t.x = p.x; t.y = p.y; // e.g. saved on a wider screen
+                renderPhysicalToken(t);
+            });
         }
 
         // --- UNDO / REDO ---
@@ -491,8 +507,9 @@
 
         // --- SETUP & INITIALIZATION ---
         function setSetupDays(val, btn) {
-            if (!val) return;
-            STATE.maxDays = parseInt(val);
+            const n = parseInt(val);
+            if (!n || n < 1) return;
+            STATE.maxDays = n;
             
             document.querySelectorAll('.setup-day-btn').forEach(b => {
                 b.classList.remove('border-cyan-400', 'text-white');
@@ -571,12 +588,8 @@
         function spawnTokenToDesk(type) {
             const id = 'tok_' + Date.now() + Math.random().toString(16).slice(2);
             const deskRect = document.getElementById('active-desk').getBoundingClientRect();
-            const tokenObj = { 
-                id: id, type: type, 
-                // Adds a little padding so they don't spawn exactly on the edge
-                x: Math.random() * (deskRect.width - 80) + 20, 
-                y: Math.random() * (deskRect.height - 80) + 40 
-            };
+            const spot = randomDeskSpot();
+            const tokenObj = { id: id, type: type, x: spot.x, y: spot.y };
             STATE.tokens.push(tokenObj);
             renderPhysicalToken(tokenObj);
         }
@@ -624,8 +637,16 @@
             const shiftY = startEvent.clientY - deskRect.top - parseFloat(elem.style.top || 0);
 
             let hasMoved = false;
+            const startX = startEvent.clientX, startY = startEvent.clientY;
+            const overTray = () => {
+                const r1 = elem.getBoundingClientRect();
+                const r2 = burnTray.getBoundingClientRect();
+                return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+            };
 
             function onMove(e) {
+                // ignore tiny finger wobble so a tap on the bank still counts as a tap
+                if (!hasMoved && Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return;
                 hasMoved = true;
                 let nx = e.clientX - deskRect.left - shiftX;
                 let ny = e.clientY - deskRect.top - shiftY;
@@ -633,43 +654,40 @@
                 elem.style.left = nx + 'px';
                 elem.style.top = ny + 'px';
 
-                const r1 = elem.getBoundingClientRect();
-                const r2 = burnTray.getBoundingClientRect();
-                const collides = !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
-                
-                if (collides) burnTray.classList.add('hovered');
-                else burnTray.classList.remove('hovered');
+                burnTray.classList.toggle('hovered', overTray());
             }
 
-            function onUp(e) {
+            function finish(e, cancelled) {
                 elem.removeEventListener('pointermove', onMove);
                 elem.removeEventListener('pointerup', onUp);
+                elem.removeEventListener('pointercancel', onCancel);
                 elem.classList.remove('dragging');
                 burnTray.classList.remove('hovered');
 
-                if (isNewSpawn && !hasMoved) {
-                    tokenObj.x = Math.random() * (deskRect.width - 100) + 20;
-                    tokenObj.y = Math.random() * (deskRect.height - 100) + 50;
-                    elem.style.left = tokenObj.x + 'px';
-                    elem.style.top = tokenObj.y + 'px';
-                    saveState(true);
-                    return;
-                }
-
-                const r1 = elem.getBoundingClientRect();
-                const r2 = burnTray.getBoundingClientRect();
-                if (!(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom)) {
+                // Burn tray: remove the token
+                if (!cancelled && hasMoved && overTray()) {
                     STATE.tokens = STATE.tokens.filter(t => t.id !== tokenObj.id);
                     elem.remove();
                     saveState(true);
                     return;
                 }
 
-                tokenObj.x = parseFloat(elem.style.left);
-                tokenObj.y = parseFloat(elem.style.top);
-                saveState(true);
+                let pos;
+                const droppedOnDesk = e && e.clientX >= deskRect.left && e.clientX <= deskRect.right && e.clientY >= deskRect.top && e.clientY <= deskRect.bottom;
+                if (isNewSpawn && (!hasMoved || cancelled || !droppedOnDesk)) {
+                    pos = randomDeskSpot();               // tapped (or dropped off the desk): place it somewhere on the desk
+                } else {
+                    pos = clampToDesk(parseFloat(elem.style.left), parseFloat(elem.style.top));
+                }
+                tokenObj.x = pos.x; tokenObj.y = pos.y;
+                elem.style.left = pos.x + 'px';
+                elem.style.top = pos.y + 'px';
+                if (isNewSpawn || hasMoved) saveState(true);
             }
+            function onUp(e) { finish(e, false); }
+            function onCancel(e) { finish(e, true); }
 
+            elem.addEventListener('pointercancel', onCancel);
             elem.addEventListener('pointermove', onMove);
             elem.addEventListener('pointerup', onUp);
         }
@@ -760,6 +778,11 @@ function wipeMemory() {
         
         document.getElementById('setup-modal').style.display = 'flex';
         document.getElementById('game-board').classList.add('opacity-0');
+        setSetupDays(3, document.querySelector('.setup-day-btn'));
+        document.getElementById('stress-limit-input').value = 5;
+        document.getElementById('setup-stress-val').innerText = 5;
+        ['research', 'tech', 'perception', 'question', 'auth'].forEach(t => document.getElementById('start-' + t).value = 0);
+        updateUndoUI();
         
         // 4. Re-render default text displays
         renderStats();
@@ -767,26 +790,26 @@ function wipeMemory() {
 }
         
 
-        function addTime(hours) {
+        function addTime(hours, save = true) {
             for (let i = 0; i < hours; i++) {
                 if (STATE.time >= OVERTIME_THRESHOLD) {
                     spawnTokenToDesk('stress'); 
                 }
                 STATE.time += 60;
             }
-            saveState(true);
+            if (save) saveState(true);
         }
 
         function movePlayer(target) {
             if(STATE.location === target) return;
-            addTime(1);
+            addTime(1, false);
             STATE.location = target;
             saveState(true);
         }
 
         function writeReport() {
             if (STATE.time >= OVERTIME_THRESHOLD || STATE.reportWrittenToday) return alert("Report Unavailable");
-            addTime(1);
+            addTime(1, false);
             STATE.reportWrittenToday = true;
             spawnTokenToDesk('auth'); 
             saveState(true);
