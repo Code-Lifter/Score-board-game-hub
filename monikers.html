@@ -92,16 +92,34 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size
 .cbar.r i{clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
 .clockrow:has(.timer.low) .cbar i{background:var(--red)}
 /* full-screen card while a turn is running */
-main.turnview{height:calc(100dvh - 4rem);overflow:hidden;padding-block:8px 10px;gap:10px;margin-inline:-10px}
-.turnview .swipe{flex:1;min-height:0;display:flex}
-.turnview .swipe .tag{flex:1;display:flex;flex-direction:column;min-height:0}
-.turnview .tag .body{flex:1;justify-content:center;min-height:0;overflow:hidden}
-.turnview .tag .name{font-size:clamp(2.4rem,11vw,3.8rem)}
-.turnview .tag .desc{font-size:1.1rem}
-.turnview .tag .divider{margin-top:0}
+body.playing #nav-placeholder{display:none}
+main.turnview{height:100dvh;overflow:hidden;padding-block:8px 10px;gap:10px}
+@media (max-width:500px){main.turnview{margin-inline:-10px}}
+/* play card: shaped like a real playing card (63x88mm) and scaled to fit any screen.
+   px values are fallbacks; cq units (container query) take over where supported. */
+.turnview .swipe{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.mcard{--k:#1E8FC9;position:relative;display:flex;flex-direction:column;align-items:center;
+  aspect-ratio:63/88;width:100%;max-height:100%;
+  width:min(100cqw, 100cqh * 63 / 88);
+  container-type:inline-size;
+  background:linear-gradient(180deg,#EEEEF0,#E3E3E6);color:#2A2B30;
+  border-radius:16px;border-radius:5cqi;padding:34px 26px 0;padding:11cqi 9cqi 0;
+  box-shadow:0 1px 0 rgba(0,0,0,.06),0 12px 30px -14px rgba(0,0,0,.45);overflow:hidden}
+.mcard.k1{--k:#2E9A55}.mcard.k2{--k:#1E8FC9}.mcard.k3{--k:#7B3FA0}.mcard.k4{--k:#E2502F}.mcard.k5{--k:#2A2C33}
+.mc-name{font:600 1.6rem/1.2 var(--font-body);font-size:8.2cqi;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#202126}
+.mc-desc{margin-top:22px;margin-top:7cqi;font:400 .98rem/1.45 var(--font-body);font-size:4.5cqi;text-align:left;color:#3A3B41;min-height:0;overflow:hidden}
+.mc-foot{margin-top:auto;padding-top:16px;padding-top:4cqi;display:flex;flex-direction:column;align-items:center;gap:12px;gap:4cqi;width:100%;flex-shrink:0}
+.mc-dots{width:72px;width:24cqi;border-top:2px dotted #A9AAB0}
+.mc-cat{font:800 .74rem/1 var(--font-body);font-size:3.4cqi;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-align:center}
+.mc-pts{background:var(--k);color:#fff;width:68px;height:44px;width:21cqi;height:14cqi;border-radius:999px 999px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;padding-bottom:1.6cqi;line-height:1}
+.mc-pts b{font:800 1.4rem/1 var(--font-body);font-size:6.6cqi}
+.mc-pts small{font:800 .46rem/1 var(--font-body);font-size:2.2cqi;letter-spacing:.14em;margin-top:2px}
+/* on wide screens keep the controls a sensible width around the card */
+main.turnview{max-width:900px}
+.turnview>*:not(.swipe){width:100%;max-width:560px;align-self:center}
 .swipe{position:relative;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
 .swipe:active{cursor:grabbing}
-.stamp{position:absolute;top:26px;z-index:2;padding:4px 10px;border:3px solid;border-radius:8px;font:400 1.5rem/1 var(--font-display);letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
+.stamp{position:absolute;top:26px;top:8cqi;z-index:2;padding:4px 10px;border:3px solid;border-radius:8px;font:400 1.5rem/1 var(--font-display);font-size:7cqi;letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
 .stamp.got{left:18px;color:var(--green);border-color:var(--green);transform:rotate(-12deg)}
 .stamp.skip{right:18px;color:var(--red);border-color:var(--red);transform:rotate(12deg)}
 .swipehint{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
@@ -336,11 +354,12 @@ function tick(){
 }
 
 /* ---------- views ---------- */
-function tagHTML(card,cls,label){
-  return `<article class="tag ${cls} pop"><div class="band"></div>
-  <div class="body"><div class="name">${esc(card.name)}</div>${card.desc?`<p class="desc">${esc(card.desc)}</p>`:''}
-  <div class="divider"></div>
-  <div class="foot"><span class="cat">${esc(card.cat||label||'Monikers')}</span><span class="pts p${card.pts}" title="${card.pts} point${card.pts>1?'s':''}">${card.pts}<small>POINT${card.pts>1?'S':''}</small></span></div></div></article>`;
+function tagHTML(card,cls,label,extra=''){
+  const p=Math.max(1,Math.min(5,+card.pts||1));
+  return `<article class="mcard k${p} pop">${extra}
+  <div class="mc-name">${esc(card.name)}</div>${card.desc?`<p class="mc-desc">${esc(card.desc)}</p>`:''}
+  <div class="mc-foot"><div class="mc-dots"></div><div class="mc-cat">${esc(card.cat||label||'Monikers')}</div>
+  <div class="mc-pts" title="${card.pts} point${card.pts>1?'s':''}"><b>${card.pts}</b><small>POINT${card.pts>1?'S':''}</small></div></div></article>`;
 }
 
 function vHome(){
@@ -420,7 +439,7 @@ function vGame(){
       ?`<section class="panel" style="text-align:center"><h2>Paused</h2><p class="muted">The card is hidden while paused.</p></section>
         <button class="btn primary big" data-a="resumeTurn">Resume · ${G.remaining}s left</button>
         <button class="btn ghost" data-a="endNow">End turn now</button>`
-      :`<div class="swipe" id="swipe"><span class="stamp got">GOT IT</span><span class="stamp skip">SKIP</span>${tagHTML(card,teamClass(t),RULES[G.round][0])}</div>
+      :`<div class="swipe" id="swipe">${tagHTML(card,teamClass(t),RULES[G.round][0],'<span class="stamp got">GOT IT</span><span class="stamp skip">SKIP</span>')}</div>
         <div class="swipehint"><button class="s" data-a="swipeSkip" ${left<2?'disabled':''}>${left<2?'Last card':'← Skip'}</button><button class="g" data-a="swipeGot">Got it →</button></div>
         <div class="row" style="justify-content:space-between">
           <button class="btn small ghost" data-a="undo" ${G.turnGot.length?'':'disabled'}>Undo last (${G.turnGot.length})</button>
@@ -526,7 +545,9 @@ function render(){
   const app=document.getElementById('app');
   if(view==='game'&&!G)view='home';
   app.innerHTML=view==='home'?vHome():view==='setup'?vSetup():view==='library'?vLibrary():vGame();
-  app.classList.toggle('turnview',view==='game'&&!!G&&G.phase==='turn');
+  const playing=view==='game'&&!!G&&G.phase==='turn';
+  app.classList.toggle('turnview',playing);
+  document.body.classList.toggle('playing',playing); // hides the site nav bar during a turn
 }
 
 /* ---------- events ---------- */
