@@ -92,20 +92,23 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size
 .cbar.r i{clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
 .clockrow:has(.timer.low) .cbar i{background:var(--red)}
 /* full-screen card while a turn is running */
-main.turnview{height:calc(100dvh - 4rem);padding-block:8px 10px;gap:10px;margin-inline:-10px}
+main.turnview{height:calc(100dvh - 4rem);overflow:hidden;padding-block:8px 10px;gap:10px;margin-inline:-10px}
 .turnview .swipe{flex:1;min-height:0;display:flex}
 .turnview .swipe .tag{flex:1;display:flex;flex-direction:column;min-height:0}
-.turnview .tag .body{flex:1;justify-content:center;min-height:0;overflow:auto}
+.turnview .tag .body{flex:1;justify-content:center;min-height:0;overflow:hidden}
 .turnview .tag .name{font-size:clamp(2.4rem,11vw,3.8rem)}
 .turnview .tag .desc{font-size:1.1rem}
 .turnview .tag .divider{margin-top:0}
-.swipe{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.swipe{position:relative;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
 .swipe:active{cursor:grabbing}
 .stamp{position:absolute;top:26px;z-index:2;padding:4px 10px;border:3px solid;border-radius:8px;font:400 1.5rem/1 var(--font-display);letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
 .stamp.got{left:18px;color:var(--green);border-color:var(--green);transform:rotate(-12deg)}
 .stamp.skip{right:18px;color:var(--red);border-color:var(--red);transform:rotate(12deg)}
-.swipehint{display:flex;justify-content:space-between;color:var(--muted);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
-.swipehint .g{color:var(--green)} .swipehint .s{color:var(--red)}
+.swipehint{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.swipehint button{appearance:none;background:var(--surface);border:2px solid;border-radius:12px;min-height:48px;padding:10px;font:800 .95rem/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.swipehint .s{color:var(--red);border-color:var(--red)}
+.swipehint .g{color:#fff;background:var(--green);border-color:var(--green)}
+.swipehint button:disabled{opacity:.4;cursor:not-allowed}
 .timer.low{color:var(--red)}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ink);transition:width .25s linear}
@@ -418,7 +421,7 @@ function vGame(){
         <button class="btn primary big" data-a="resumeTurn">Resume · ${G.remaining}s left</button>
         <button class="btn ghost" data-a="endNow">End turn now</button>`
       :`<div class="swipe" id="swipe"><span class="stamp got">GOT IT</span><span class="stamp skip">SKIP</span>${tagHTML(card,teamClass(t),RULES[G.round][0])}</div>
-        <div class="swipehint"><span class="s">${left<2?'Last card':'← Swipe to skip'}</span><span class="g">Got it, swipe →</span></div>
+        <div class="swipehint"><button class="s" data-a="swipeSkip" ${left<2?'disabled':''}>${left<2?'Last card':'← Skip'}</button><button class="g" data-a="swipeGot">Got it →</button></div>
         <div class="row" style="justify-content:space-between">
           <button class="btn small ghost" data-a="undo" ${G.turnGot.length?'':'disabled'}>Undo last (${G.turnGot.length})</button>
           <span class="muted" style="font-variant-numeric:tabular-nums">${left} left</span>
@@ -558,6 +561,8 @@ document.addEventListener('click',e=>{
     case 'start': syncSetupInputs();save('monikers.setup.v1',ui.setup);newGame(ui.setup);break;
     case 'go': startTurn();break;
     case 'got': gotIt();break;
+    case 'swipeGot': {const el=document.getElementById('swipe');if(el&&!el.dataset.flying)flyOut(el,1,gotIt);else if(!el)gotIt();break}
+    case 'swipeSkip': {const el=document.getElementById('swipe');if(!canSkip())break;if(el&&!el.dataset.flying)flyOut(el,-1,skip);else if(!el)skip();break}
     case 'skip': skip();break;
     case 'undo': undo();break;
     case 'pause': pause();break;
@@ -642,26 +647,35 @@ function flyOut(el,dir,fn){
   el.style.transform=`translateX(${dir*window.innerWidth}px) rotate(${dir*25}deg)`;el.style.opacity='0';
   setTimeout(fn,170);
 }
-document.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('#swipe');
-  if(!el||el.dataset.flying||!G||G.phase!=='turn'||e.button>0)return;
-  sw={el,id:e.pointerId,x0:e.clientX,dx:0};
-  try{el.setPointerCapture(e.pointerId)}catch(_){}
-  el.style.transition='none';
-});
-document.addEventListener('pointermove',e=>{
-  if(!sw||e.pointerId!==sw.id)return;
-  let dx=e.clientX-sw.x0;if(dx<0&&!canSkip())dx/=4; // resist: nothing to skip to
+function swStart(target,x,id){
+  const el=target&&target.closest&&target.closest('#swipe');
+  if(!el||el.dataset.flying||!G||G.phase!=='turn')return false;
+  sw={el,id,x0:x,dx:0};el.style.transition='none';return true;
+}
+function swMove(x){
+  let dx=x-sw.x0;if(dx<0&&!canSkip())dx/=4; // resist: nothing to skip to
   sw.dx=dx;sw.el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;setStamps(sw.el,dx);
-});
-function endSwipe(e){
-  if(!sw||e.pointerId!==sw.id)return;
+}
+function swEnd(){
   const {el,dx}=sw;sw=null;
   if(dx>SWIPE_MIN&&G&&G.phase==='turn')flyOut(el,1,gotIt);
   else if(dx<-SWIPE_MIN&&canSkip())flyOut(el,-1,skip);
   else{el.style.transition='transform .2s ease';el.style.transform='';setStamps(el,0)}
 }
-document.addEventListener('pointerup',endSwipe);document.addEventListener('pointercancel',endSwipe);
+if(window.PointerEvent){
+  document.addEventListener('pointerdown',e=>{
+    if(e.button>0||!swStart(e.target,e.clientX,e.pointerId))return;
+    try{sw.el.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  document.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id){e.preventDefault();swMove(e.clientX)}},{passive:false});
+  const up=e=>{if(sw&&e.pointerId===sw.id)swEnd()};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+}else{ // older phones without pointer events
+  document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];swStart(e.target,t.clientX,t.identifier)},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!sw)return;const t=[...e.changedTouches].find(t=>t.identifier===sw.id);if(t){e.preventDefault();swMove(t.clientX)}},{passive:false});
+  const tend=e=>{if(sw&&[...e.changedTouches].some(t=>t.identifier===sw.id))swEnd()};
+  document.addEventListener('touchend',tend);document.addEventListener('touchcancel',tend);
+}
 document.addEventListener('keydown',e=>{
   if(view!=='game'||!G||G.phase!=='turn'||e.target.closest('input,textarea'))return;
   const el=document.getElementById('swipe');if(!el||el.dataset.flying)return;
