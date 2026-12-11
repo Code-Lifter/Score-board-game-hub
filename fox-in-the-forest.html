@@ -6,83 +6,120 @@
     <title>Fox in the Forest Scorekeeper</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@400;700&display=swap');
-        
-        /* Reset and Base Settings for Full Screen */
-        html, body {
-            height: 100%;
-            width: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden; /* Prevent scrolling */
-            font-family: 'Lato', sans-serif;
-            background-color: #1c1917; /* Stone 900 */
-            background-image: radial-gradient(circle at center, #292524 0%, #1c1917 100%);
-            /* Prevent bounce on iOS */
-            overscroll-behavior: none;
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@400;700;900&display=swap');
+        :root {
+            --bg: #0d1611; --parch: #f6f0e1; --parch-2: #ece3cc; --ink: #2b2118; --muted: #8a7d68;
+            --gold: #e3a63b; --gold-d: #b7791f; --moss: #3f7a52; --rust: #b4492f; --line: #dccfb2;
         }
-        
-        h1, h2, h3, .fantasy-font {
-            font-family: 'Cinzel', serif;
-        }
+        html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; font-family: 'Lato', sans-serif; color: var(--ink);
+            background: radial-gradient(120% 80% at 50% 0%, #1f3527 0%, #0d1611 60%, #080d0a 100%); }
+        h1, h2, h3, .fantasy-font { font-family: 'Cinzel', serif; }
+        button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
-        /* Custom Range Slider */
-        input[type=range] {
-            background: transparent; 
-        }
+        .app { height: calc(100dvh - 4rem); max-width: 30rem; margin: 0 auto; display: flex; flex-direction: column; background: var(--parch);
+            background-image: radial-gradient(rgba(120,90,40,.06) 1px, transparent 1px); background-size: 14px 14px; box-shadow: 0 0 60px rgba(0,0,0,.6); }
+        @media (min-width: 30rem) { .app { margin-top: 0; border-left: 1px solid #2a3a2f; border-right: 1px solid #2a3a2f; } }
+        .app-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem 1rem;
+            background: linear-gradient(180deg, #1b2c21, #132018); border-bottom: 3px solid var(--gold-d); }
+        .app-title { font-family: 'Cinzel', serif; font-weight: 900; color: var(--gold); letter-spacing: .12em; text-transform: uppercase; font-size: clamp(.9rem, 4.4vw, 1.15rem); white-space: nowrap; }
+        .app-title small { font-size: .62em; color: #c9b88f; font-weight: 700; letter-spacing: .2em; margin: 0 .2em; }
+        .chip { font-size: .68rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #c9b88f; border: 1px solid #3c5444; border-radius: 99px; padding: .25rem .6rem; white-space: nowrap; }
+        .chip b { color: var(--gold); }
+        .app-body { flex: 1; min-height: 0; overflow-y: auto; }
 
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            /* Responsive thumb size based on height */
-            height: 4vh; 
-            width: 4vh;
-            max-width: 30px;
-            max-height: 30px;
-            border-radius: 50%;
-            background: #f59e0b; /* Amber 500 */
-            border: 2px solid #fff;
-            cursor: pointer;
-            transform: translateY(-50%);
-            margin-top: 2px; /* Slight alignment fix */
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
-        }
-        
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #44403c;
-            border-radius: 2px;
-        }
+        /* ---------- setup ---------- */
+        .setup { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: 1.5rem 1.4rem; }
+        .setup-hero { text-align: center; }
+        .setup-hero .emblem { font-size: 3rem; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.2)); }
+        .setup-hero h2 { font-size: 1.5rem; font-weight: 700; margin-top: .4rem; }
+        .setup-hero p { color: var(--muted); font-size: .9rem; }
+        .field { display: block; }
+        .field span { display: block; font-size: .65rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+        .field input { width: 100%; font: 700 1.05rem 'Cinzel', serif; color: var(--ink); background: #fffaf0; border: 2px solid var(--line); border-radius: .7rem; padding: .75rem .9rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+        .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(227,166,59,.18); }
+        .field input::placeholder { color: #b9ab8d; }
+        .len-label { text-align: center; font-size: .65rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: .3rem; }
+        .len-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: .6rem; }
+        .len { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .8rem .4rem; border-radius: .8rem; border: 2px solid var(--line); background: #fffaf0; transition: transform .1s, border-color .15s; }
+        .len b { font: 900 1.6rem/1 'Cinzel', serif; color: var(--ink); }
+        .len span { font-size: .62rem; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+        .len:hover { border-color: var(--gold); }
+        .len:active { transform: scale(.97); }
+        .len.main { background: linear-gradient(180deg, #23382a, #16241b); border-color: var(--gold-d); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+        .len.main b { color: var(--gold); } .len.main span { color: #c9b88f; }
 
-        /* Animations */
-        @keyframes pop {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-        .pop-anim { animation: pop 0.2s ease-out; }
+        /* ---------- scoreboard ---------- */
+        .play { display: flex; flex-direction: column; gap: .9rem; padding: 0 0 1rem; }
+        .board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; background: linear-gradient(180deg, #16241b, #101a14); color: #f6f0e1; padding: .9rem .8rem 1rem; box-shadow: inset 0 -1px 0 rgba(255,255,255,.04); }
+        .pl { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 0 .3rem; }
+        .pl-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #c9b88f; }
+        .pl-score { font: 900 2.6rem/1 'Cinzel', serif; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+        .bar { width: 100%; max-width: 8rem; height: 5px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+        .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-d), var(--gold)); border-radius: 99px; transition: width .5s cubic-bezier(.3,1.4,.5,1); }
+        .lead { font-size: .55rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: #1b1206; background: var(--gold); border-radius: 99px; padding: .1rem .45rem; opacity: 0; transition: opacity .3s; }
+        .round { align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 3.3rem; height: 3.3rem; border-radius: 50%; border: 2px solid var(--gold-d); background: #0d1611; box-shadow: 0 0 0 4px rgba(227,166,59,.08); }
+        .round span { font-size: .45rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: #c9b88f; }
+        .round b { font: 900 1.2rem/1 'Cinzel', serif; color: var(--gold); }
+        .pop-anim { animation: pop .25s ease-out; }
+        @keyframes pop { 50% { transform: scale(1.25); } }
 
-        /* Status colors */
-        .status-greedy { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
-        .status-victorious { color: #f59e0b; text-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
-        .status-humble { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
-        .status-normal { color: #a8a29e; }
-        
-        .card-bg {
-            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23292524' fill-opacity='0.05' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='3'/%3E%3Ccircle cx='13' cy='13' r='3'/%3E%3C/g%3E%3C/svg%3E");
-        }
+        /* ---------- tricks ---------- */
+        .sec { padding: 0 1rem; }
+        .sec-title { text-align: center; font-size: .65rem; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+        .tricks-big { display: flex; align-items: baseline; justify-content: center; gap: .9rem; font: 900 2.4rem/1.1 'Cinzel', serif; margin: .15rem 0 .55rem; }
+        .tricks-big em { font-style: normal; font-size: .9rem; color: var(--muted); font-family: 'Lato', sans-serif; font-weight: 900; letter-spacing: .1em; }
+        .steps { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
+        .trick-step { height: 2.3rem; border-radius: .45rem; background: #fffaf0; color: #6b5d48; font-weight: 900; font-size: .8rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); transition: transform .12s, background .12s; position: relative; }
+        .trick-step:hover { background: var(--parch-2); }
+        .trick-step.sel { background: #16241b; color: var(--gold); border-color: var(--gold); transform: translateY(-3px) scale(1.12); box-shadow: 0 6px 12px rgba(0,0,0,.25); z-index: 1; }
+        .steps-legend { display: flex; justify-content: space-between; margin-top: .4rem; font-size: .6rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 
-        /* Number Input styling */
-        .treasure-input { appearance: textfield; -moz-appearance: textfield; }
-        .treasure-input::-webkit-outer-spin-button, 
-        .treasure-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        ::placeholder { color: #a8a29e; opacity: 0.6; }
+        /* ---------- round result cards ---------- */
+        .results { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; padding: 0 1rem; }
+        .res { --c: #8a7d68; --tint: #fffaf0; background: var(--tint); border: 2px solid var(--line); border-top: 5px solid var(--c); border-radius: .9rem; padding: .7rem .75rem .75rem; display: flex; flex-direction: column; gap: .45rem; box-shadow: 0 4px 12px rgba(60,40,10,.08); transition: background .25s, border-color .25s; min-width: 0; }
+        .res[data-s="humble"] { --c: var(--moss); --tint: #eef5ec; }
+        .res[data-s="victorious"] { --c: var(--gold-d); --tint: #fdf3dc; }
+        .res[data-s="greedy"] { --c: var(--rust); --tint: #f9e9e4; }
+        .res-top { display: flex; align-items: center; justify-content: space-between; gap: .3rem; min-width: 0; }
+        .res-name { font-size: .66rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pill { flex: none; font-size: .56rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--c); border-radius: 99px; padding: .15rem .45rem; }
+        .res-pts { display: flex; align-items: baseline; gap: .3rem; }
+        .res-pts span { font: 900 2rem/1 'Cinzel', serif; color: var(--c); }
+        .res-pts small { font-size: .7rem; font-weight: 700; color: var(--muted); }
+        .tre-label { font-size: .58rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-d); }
+        .ticks { display: flex; gap: .35rem; margin-top: .25rem; }
+        .tick { flex: 1; height: 2rem; border-radius: 50%; aspect-ratio: 1; max-width: 2.2rem; border: 2px dashed #cdbd98; background: transparent; color: #cdbd98; font: 900 .85rem 'Cinzel', serif; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+        .tick::before { content: '7'; }
+        .tick.on { border-style: solid; border-color: var(--gold-d); background: radial-gradient(circle at 35% 30%, #f7cf72, var(--gold) 55%, var(--gold-d)); color: #3a2405; box-shadow: 0 2px 6px rgba(183,121,31,.45); }
+        .tick:disabled { opacity: .25; cursor: not-allowed; }
 
-        /* Utility for center absolute */
-        .center-abs {
-            top: 50%; left: 50%; transform: translate(-50%, -50%);
-        }
+        /* ---------- guide + actions ---------- */
+        .guide { margin: 0 1rem; border: 1px solid var(--line); border-radius: .7rem; background: #fffaf0; }
+        .guide summary { list-style: none; cursor: pointer; padding: .55rem .8rem; font-size: .62rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+        .guide summary::-webkit-details-marker { display: none; }
+        .guide summary::after { content: '+'; font-size: .9rem; line-height: .7; }
+        .guide[open] summary::after { content: '–'; }
+        .guide-grid { display: grid; grid-template-columns: auto 1fr auto; gap: .25rem .7rem; padding: 0 .8rem .7rem; font-size: .8rem; }
+        .guide-grid b { font-family: 'Cinzel', serif; }
+        .guide-grid .r { text-align: right; font-weight: 900; }
+        .commit { margin: 0 1rem; padding: .95rem; border-radius: .85rem; border: 0; font: 900 .9rem 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: #1b1206;
+            background: linear-gradient(180deg, #f2bf5e, var(--gold) 50%, var(--gold-d)); box-shadow: 0 8px 18px rgba(183,121,31,.35), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .1s, filter .15s; }
+        .commit:hover { filter: brightness(1.05); }
+        .commit:active { transform: scale(.98); }
+        .sub-actions { display: flex; justify-content: center; gap: 1.5rem; }
+        .sub-actions button { font-size: .62rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: .4rem; background: none; border: 0; }
+        .sub-actions button:hover:not(:disabled) { color: var(--ink); }
+        .sub-actions .danger:hover { color: var(--rust) !important; }
+        .sub-actions button:disabled { opacity: .35; cursor: not-allowed; }
+
+        /* ---------- victory ---------- */
+        .modal-card { background: var(--parch); border: 3px solid var(--gold-d); border-radius: 1.2rem; padding: 2rem 1.5rem 1.4rem; width: 100%; max-width: 22rem; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+        .modal-card h2 { font: 900 2.4rem/1 'Cinzel', serif; color: var(--gold-d); }
+        .modal-card .who { font-size: .62rem; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: 1rem; }
+        .modal-card #winnerText { font: 900 1.6rem/1.2 'Cinzel', serif; margin: .2rem 0 1.2rem; overflow-wrap: anywhere; }
+        .final { display: flex; justify-content: center; align-items: center; gap: 1.2rem; margin-bottom: 1.4rem; }
+        .final div > div:first-child { font-size: .6rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .final div > div:last-child { font: 900 1.6rem 'Cinzel', serif; }
     </style>
     <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -95,164 +132,108 @@
 <body class="text-stone-800">
 <div id="nav-placeholder"></div>
 
-    <div class="fixed top-0 left-0 w-[10vw] h-[10vw] border-t-4 border-l-4 border-amber-600 rounded-tl-3xl opacity-30 pointer-events-none z-0"></div>
-    <div class="fixed bottom-0 right-0 w-[10vw] h-[10vw] border-b-4 border-r-4 border-amber-600 rounded-br-3xl opacity-30 pointer-events-none z-0"></div>
-
-    <div class="h-[calc(100dvh-4rem)] w-full flex flex-col relative z-10 max-w-lg mx-auto bg-stone-100 shadow-2xl card-bg border-x border-stone-800">
-        
-        <header class="h-[10%] flex items-center justify-center bg-stone-900 border-b-4 border-amber-700 px-4 shrink-0">
-            <h1 class="font-bold tracking-widest uppercase text-amber-500 whitespace-nowrap" style="font-size: min(6vw, 4vh);">
-                The Fox in the Forest
-            </h1>
+    <div class="app">
+        <header class="app-head">
+            <h1 class="app-title">The Fox <small>in the</small> Forest</h1>
+            <div id="targetChip" class="chip hidden">First to <b id="winTarget">21</b></div>
         </header>
 
-        <div class="h-[90%] w-full relative">
-            
-            <div id="setupScreen" class="h-full w-full flex flex-col justify-center px-8 space-y-[4vh]">
-                <div class="text-center space-y-2">
-                    <h2 class="font-bold text-stone-800 fantasy-font text-2xl">Prepare</h2>
-                    <p class="text-stone-500 text-sm">Who dares enter the woods?</p>
+        <main class="app-body">
+            <!-- SETUP -->
+            <section id="setupScreen" class="setup">
+                <div class="setup-hero">
+                    <div class="emblem">🦊</div>
+                    <h2>Prepare</h2>
+                    <p>Who dares enter the woods?</p>
                 </div>
-
-                <div class="space-y-4">
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">First Traveler</label>
-                        <input type="text" id="p1NameInput" placeholder="Woodcutter" class="w-full bg-stone-200 p-3 rounded font-serif text-lg text-stone-800 border-2 border-transparent focus:border-amber-600 focus:bg-white outline-none transition-all placeholder-stone-400">
-                    </div>
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Second Traveler</label>
-                        <input type="text" id="p2NameInput" placeholder="The Fox" class="w-full bg-stone-200 p-3 rounded font-serif text-lg text-stone-800 border-2 border-transparent focus:border-amber-600 focus:bg-white outline-none transition-all placeholder-stone-400">
-                    </div>
+                <label class="field"><span>First traveler</span>
+                    <input type="text" id="p1NameInput" placeholder="Woodcutter" maxlength="20" autocomplete="off">
+                </label>
+                <label class="field"><span>Second traveler</span>
+                    <input type="text" id="p2NameInput" placeholder="The Fox" maxlength="20" autocomplete="off">
+                </label>
+                <div class="len-label">Play to</div>
+                <div class="len-grid">
+                    <button onclick="startGame(16)" class="len"><b>16</b><span>Short</span></button>
+                    <button onclick="startGame(21)" class="len main"><b>21</b><span>Standard</span></button>
+                    <button onclick="startGame(35)" class="len"><b>35</b><span>Long</span></button>
                 </div>
+            </section>
 
-                <div class="flex justify-center space-x-2">
-                    <button onclick="startGame(16)" class="flex-1 py-3 border-2 border-stone-300 rounded text-stone-500 hover:border-amber-600 hover:text-amber-600 font-bold text-xs">SHORT (16)</button>
-                    <button onclick="startGame(21)" class="flex-1 py-3 bg-stone-800 text-amber-500 rounded border-2 border-stone-800 hover:bg-stone-900 font-bold shadow-lg text-sm">Standard (21)</button>
-                    <button onclick="startGame(35)" class="flex-1 py-3 border-2 border-stone-300 rounded text-stone-500 hover:border-amber-600 hover:text-amber-600 font-bold text-xs">LONG (35)</button>
-                </div>
-            </div>
-
-            <div id="gameplayScreen" class="hidden h-full flex flex-col">
-                
-                <div class="flex-none h-[18%] flex bg-stone-800 text-stone-100 relative shadow-inner">
-                    <div class="w-1/2 flex flex-col justify-center items-center border-r border-stone-700 transition-colors duration-500 relative" id="p1ScoreBg">
-                        <div id="p1Display" class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">P1</div>
-                        <div id="p1CurrentScore" class="text-4xl fantasy-font font-bold text-white">0</div>
-                        <div id="p1LeaderIndicator" class="absolute bottom-2 h-1 w-8 bg-amber-500 opacity-0 transition-opacity"></div>
+            <!-- GAMEPLAY -->
+            <section id="gameplayScreen" class="hidden play">
+                <div class="board">
+                    <div class="pl" id="p1ScoreBg">
+                        <div id="p1Display" class="pl-name">P1</div>
+                        <div id="p1CurrentScore" class="pl-score">0</div>
+                        <div class="bar"><i id="p1Progress"></i></div>
+                        <div id="p1LeaderIndicator" class="lead">Leading</div>
                     </div>
-                    <div class="w-1/2 flex flex-col justify-center items-center transition-colors duration-500 relative" id="p2ScoreBg">
-                        <div id="p2Display" class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">P2</div>
-                        <div id="p2CurrentScore" class="text-4xl fantasy-font font-bold text-white">0</div>
-                        <div id="p2LeaderIndicator" class="absolute bottom-2 h-1 w-8 bg-amber-500 opacity-0 transition-opacity"></div>
-                    </div>
-                    
-                    <div class="absolute center-abs bg-stone-900 border-2 border-amber-600 rounded-full w-10 h-10 flex items-center justify-center shadow-lg z-10">
-                        <span id="roundNumber" class="text-amber-500 font-bold font-serif text-sm">1</span>
+                    <div class="round"><span>Round</span><b id="roundNumber">1</b></div>
+                    <div class="pl" id="p2ScoreBg">
+                        <div id="p2Display" class="pl-name">P2</div>
+                        <div id="p2CurrentScore" class="pl-score">0</div>
+                        <div class="bar"><i id="p2Progress"></i></div>
+                        <div id="p2LeaderIndicator" class="lead">Leading</div>
                     </div>
                 </div>
 
-                <div class="flex-grow flex flex-col justify-evenly px-4 py-2 bg-stone-100">
-                    
-                    <div class="text-center shrink-0">
-                        <h3 class="text-stone-400 text-[10px] font-bold uppercase tracking-[0.2em]">Tricks Won</h3>
+                <div class="sec">
+                    <div class="sec-title">Tricks won this round</div>
+                    <div class="tricks-big"><span id="p1TricksDisplay">6</span><em>VS</em><span id="p2TricksDisplay">7</span></div>
+                    <input type="hidden" id="tricksSlider" value="6">
+                    <div id="trickSteps" class="steps"></div>
+                    <div class="steps-legend"><span id="p1StepLabel">P1 →</span><span id="p2StepLabel">← P2</span></div>
+                </div>
+
+                <div class="results">
+                    <div id="p1Card" class="res">
+                        <div class="res-top"><span id="p1NameCard" class="res-name">P1</span><span id="p1StatusText" class="pill">–</span></div>
+                        <div class="res-pts"><span id="p1PointsResult">0</span><small>pts</small></div>
+                        <div><div class="tre-label">Treasure · 7s</div><input type="hidden" id="p1Bonus" value="0"><div id="p1Ticks" class="ticks"></div></div>
                     </div>
-
-                    <div class="shrink-0 px-2">
-                        <div class="flex justify-between items-baseline mb-1 fantasy-font">
-                            <span id="p1TricksDisplay" class="text-3xl text-stone-800 transition-colors">6</span>
-                            <span class="text-stone-300 text-xs font-sans font-light">VS</span>
-                            <span id="p2TricksDisplay" class="text-3xl text-stone-800 transition-colors">7</span>
-                        </div>
-                        <div class="relative h-6 flex items-center">
-                            <input type="range" id="tricksSlider" min="0" max="13" value="6" class="w-full relative z-20" oninput="updateTrickCalc()">
-                        </div>
-                        <div class="flex justify-between px-1 text-[8px] text-stone-300 font-mono mt-1">
-                            <span>0</span><span>13</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 shrink-0">
-                        <div id="p1Card" class="bg-white rounded-lg p-3 shadow-md border-2 border-stone-200 transition-all duration-300 transform flex flex-col justify-between h-[18vh] min-h-[120px]">
-                            <div>
-                                <div class="text-[10px] text-stone-400 font-bold uppercase mb-1 truncate" id="p1NameCard">P1</div>
-                                <div class="flex items-end justify-between">
-                                    <div class="flex flex-col">
-                                        <span id="p1StatusText" class="text-[10px] font-bold uppercase mb-0 status-normal">Normal</span>
-                                        <span class="text-2xl font-bold fantasy-font leading-none" id="p1PointsResult">3</span>
-                                    </div>
-                                    <span class="text-[10px] text-stone-400">Pts</span>
-                                </div>
-                            </div>
-                            
-                            <div class="border-t border-stone-100 pt-1 mt-1">
-                                <label class="text-[8px] font-bold text-amber-600 uppercase tracking-wider block mb-1">Treasure (7s)</label>
-                                <div class="flex items-center justify-between bg-stone-50 rounded px-1 border border-stone-200 h-6">
-                                    <button onclick="adjustBonus('p1', -1)" class="text-stone-400 hover:text-stone-800 font-bold w-4">-</button>
-                                    <input type="number" id="p1Bonus" value="0" readonly class="treasure-input w-6 text-center bg-transparent font-bold text-stone-700 text-xs">
-                                    <button onclick="adjustBonus('p1', 1)" class="text-stone-400 hover:text-stone-800 font-bold w-4">+</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="p2Card" class="bg-white rounded-lg p-3 shadow-md border-2 border-stone-200 transition-all duration-300 transform flex flex-col justify-between h-[18vh] min-h-[120px]">
-                            <div>
-                                <div class="text-[10px] text-stone-400 font-bold uppercase mb-1 truncate" id="p2NameCard">P2</div>
-                                <div class="flex items-end justify-between">
-                                    <div class="flex flex-col">
-                                        <span id="p2StatusText" class="text-[10px] font-bold uppercase mb-0 status-victorious">Win</span>
-                                        <span class="text-2xl font-bold fantasy-font leading-none" id="p2PointsResult">6</span>
-                                    </div>
-                                    <span class="text-[10px] text-stone-400">Pts</span>
-                                </div>
-                            </div>
-                            
-                            <div class="border-t border-stone-100 pt-1 mt-1">
-                                <label class="text-[8px] font-bold text-amber-600 uppercase tracking-wider block mb-1">Treasure (7s)</label>
-                                <div class="flex items-center justify-between bg-stone-50 rounded px-1 border border-stone-200 h-6">
-                                    <button onclick="adjustBonus('p2', -1)" class="text-stone-400 hover:text-stone-800 font-bold w-4">-</button>
-                                    <input type="number" id="p2Bonus" value="0" readonly class="treasure-input w-6 text-center bg-transparent font-bold text-stone-700 text-xs">
-                                    <button onclick="adjustBonus('p2', 1)" class="text-stone-400 hover:text-stone-800 font-bold w-4">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="shrink-0 space-y-2">
-                        <button onclick="submitRound()" class="w-full bg-stone-800 active:bg-stone-900 text-amber-500 font-bold py-3 rounded-lg shadow-lg border border-stone-700 uppercase tracking-widest text-sm transition-transform active:scale-95">
-                            Commit Round
-                        </button>
-                        
-                        <button onclick="confirmReset()" class="w-full text-stone-400 hover:text-red-500 text-[10px] font-bold uppercase tracking-widest py-2">
-                            Reset Game
-                        </button>
+                    <div id="p2Card" class="res">
+                        <div class="res-top"><span id="p2NameCard" class="res-name">P2</span><span id="p2StatusText" class="pill">–</span></div>
+                        <div class="res-pts"><span id="p2PointsResult">0</span><small>pts</small></div>
+                        <div><div class="tre-label">Treasure · 7s</div><input type="hidden" id="p2Bonus" value="0"><div id="p2Ticks" class="ticks"></div></div>
                     </div>
                 </div>
-            </div>
-        </div>
+
+                <details class="guide">
+                    <summary>Scoring guide</summary>
+                    <div class="guide-grid">
+                        <b>0–3</b><span>Humble</span><span class="r">6</span>
+                        <b>4</b><span>Defeated</span><span class="r">1</span>
+                        <b>5</b><span>Defeated</span><span class="r">2</span>
+                        <b>6</b><span>Defeated</span><span class="r">3</span>
+                        <b>7–9</b><span>Victorious</span><span class="r">6</span>
+                        <b>10–13</b><span>Greedy</span><span class="r">0</span>
+                        <b>Each 7</b><span>Treasure</span><span class="r">+1</span>
+                    </div>
+                </details>
+
+                <button onclick="submitRound()" class="commit">Commit Round</button>
+                <div class="sub-actions">
+                    <button id="undoBtn" onclick="undoRound()" disabled>↶ Undo last round</button>
+                    <button onclick="confirmReset()" class="danger">Reset game</button>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <div id="victoryModal" class="absolute inset-0 bg-black bg-opacity-90 hidden flex items-center justify-center z-50 px-4 backdrop-blur-sm">
-        <div class="bg-white rounded-xl p-8 w-full max-w-sm text-center border-4 border-amber-500 shadow-2xl relative overflow-hidden">
-            <div class="absolute inset-0 bg-amber-50 opacity-50"></div>
-            <div class="relative z-10">
-                <h2 class="text-4xl fantasy-font font-bold text-amber-600 mb-2 drop-shadow-sm">Victory!</h2>
-                <div class="h-1 w-16 bg-stone-800 mx-auto mb-4"></div>
-                <p class="text-stone-500 text-xs uppercase tracking-widest mb-1">The winner is</p>
-                <p id="winnerText" class="text-2xl font-bold text-stone-800 mb-6 fantasy-font">Player Name</p>
-                
-                <div class="flex justify-center space-x-6 mb-6 text-stone-600">
-                    <div class="text-center">
-                        <div id="finalP1Name" class="text-[10px] font-bold uppercase tracking-widest">P1</div>
-                        <div id="finalP1Score" class="text-xl font-bold">0</div>
-                    </div>
-                    <div class="text-xl text-stone-300 font-light">/</div>
-                    <div class="text-center">
-                        <div id="finalP2Name" class="text-[10px] font-bold uppercase tracking-widest">P2</div>
-                        <div id="finalP2Score" class="text-xl font-bold">0</div>
-                    </div>
-                </div>
-                <button onclick="fullReset()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded shadow-lg w-full uppercase tracking-widest text-sm">New Game</button>
+    <div id="victoryModal" class="fixed inset-0 hidden flex items-center justify-center z-50 px-4" style="background:rgba(5,10,7,.85);backdrop-filter:blur(4px)">
+        <div class="modal-card">
+            <div style="font-size:2.4rem;line-height:1">🏆</div>
+            <h2>Victory!</h2>
+            <div class="who">The winner is</div>
+            <p id="winnerText">Player Name</p>
+            <div class="final">
+                <div><div id="finalP1Name">P1</div><div id="finalP1Score">0</div></div>
+                <div style="color:var(--muted);font-size:1.2rem">/</div>
+                <div><div id="finalP2Name">P2</div><div id="finalP2Score">0</div></div>
             </div>
+            <button onclick="fullReset()" class="commit" style="margin:0;width:100%">New Game</button>
+            <button onclick="undoRound()" class="sub-actions" style="margin-top:.9rem;font-size:.62rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);background:none;border:0">↶ Undo last round</button>
         </div>
     </div>
 
@@ -311,12 +292,13 @@
                         gameState = parsed;
                         els.setupScreen.classList.add('hidden');
                         els.gameplayScreen.classList.remove('hidden');
-                        els.p1Display.innerText = gameState.p1Name.substring(0, 8);
-                        els.p2Display.innerText = gameState.p2Name.substring(0, 8);
+                        els.p1Display.innerText = gameState.p1Name;
+                        els.p2Display.innerText = gameState.p2Name;
                         els.p1NameCard.innerText = gameState.p1Name;
                         els.p2NameCard.innerText = gameState.p2Name;
                         updateUI();
                         updateTrickCalc();
+                        if (gameState.isGameOver) checkWin();
                     }
                 } catch (e) {
                     localStorage.removeItem('foxForestState');
@@ -334,8 +316,8 @@
             gameState.p2Name = els.p2NameInput.value.trim() || "The Fox";
             gameState.activeGame = true;
 
-            els.p1Display.innerText = gameState.p1Name.substring(0, 8);
-            els.p2Display.innerText = gameState.p2Name.substring(0, 8);
+            els.p1Display.innerText = gameState.p1Name;
+            els.p2Display.innerText = gameState.p2Name;
             els.p1NameCard.innerText = gameState.p1Name;
             els.p2NameCard.innerText = gameState.p2Name;
 
@@ -367,24 +349,55 @@
             els.p2Bonus.value = 0;
             els.p1NameInput.value = "";
             els.p2NameInput.value = "";
+            updateTrickCalc();
             els.victoryModal.classList.add('hidden');
+            document.getElementById('targetChip').classList.add('hidden');
             els.gameplayScreen.classList.add('hidden');
             els.setupScreen.classList.remove('hidden');
         }
 
-        function adjustBonus(player, amount) {
+        // Treasure: only three 7s in the deck, shared between both players
+        function setBonus(player, n) {
             const el = document.getElementById(player + 'Bonus');
-            let val = parseInt(el.value) + amount;
-            if (val < 0) val = 0;
-            if (val > 3) val = 3; 
+            const other = parseInt(document.getElementById((player === 'p1' ? 'p2' : 'p1') + 'Bonus').value) || 0;
+            const cur = parseInt(el.value) || 0;
+            let val = cur === n ? n - 1 : n;          // tap the highest tick again to untick it
+            val = Math.max(0, Math.min(val, 3 - other));
             el.value = val;
+            updateTrickCalc();
+        }
+
+        function setTricks(n) {
+            els.tricksSlider.value = n;
+            updateTrickCalc();
+        }
+
+        function renderSteps(p1Tricks) {
+            let html = '';
+            for (let i = 0; i <= 13; i++) {
+                html += `<button type="button" onclick="setTricks(${i})" class="trick-step ${i === p1Tricks ? 'sel' : ''}" aria-label="${i} tricks">${i}</button>`;
+            }
+            document.getElementById('trickSteps').innerHTML = html;
+        }
+
+        function renderTicks() {
+            ['p1', 'p2'].forEach(p => {
+                const mine = parseInt(document.getElementById(p + 'Bonus').value) || 0;
+                const other = parseInt(document.getElementById((p === 'p1' ? 'p2' : 'p1') + 'Bonus').value) || 0;
+                let html = '';
+                for (let i = 1; i <= 3; i++) {
+                    const disabled = i > 3 - other;
+                    html += `<button type="button" onclick="setBonus('${p}', ${i})" class="tick ${i <= mine ? 'on' : ''}" ${disabled ? 'disabled' : ''} aria-label="Treasure ${i}">✓</button>`;
+                }
+                document.getElementById(p + 'Ticks').innerHTML = html;
+            });
         }
 
         function calculatePoints(tricks) {
             if (tricks <= 3) return { points: 6, status: "Humble", style: "status-humble", bg: "border-green-400" };
-            if (tricks === 4) return { points: 1, status: "Normal", style: "status-normal", bg: "border-stone-200" };
+            if (tricks === 4) return { points: 1, status: "Defeated", style: "status-normal", bg: "border-stone-200" };
             if (tricks === 5) return { points: 2, status: "Defeated", style: "status-normal", bg: "border-stone-200" };
-            if (tricks === 6) return { points: 3, status: "Normal", style: "status-normal", bg: "border-stone-200" };
+            if (tricks === 6) return { points: 3, status: "Defeated", style: "status-normal", bg: "border-stone-200" };
             if (tricks >= 7 && tricks <= 9) return { points: 6, status: "Victorious", style: "status-victorious", bg: "border-amber-400" };
             if (tricks >= 10) return { points: 0, status: "Greedy", style: "status-greedy", bg: "border-red-400" };
             return { points: 0, status: "-", style: "", bg: "" };
@@ -395,27 +408,27 @@
             const p2Tricks = 13 - p1Tricks;
             const r1 = calculatePoints(p1Tricks);
             const r2 = calculatePoints(p2Tricks);
-            updateCard(els.p1Card, els.p1PointsResult, els.p1StatusText, r1);
-            updateCard(els.p2Card, els.p2PointsResult, els.p2StatusText, r2);
+            updateCard(els.p1Card, els.p1PointsResult, els.p1StatusText, r1, parseInt(els.p1Bonus.value) || 0);
+            updateCard(els.p2Card, els.p2PointsResult, els.p2StatusText, r2, parseInt(els.p2Bonus.value) || 0);
             els.p1TricksDisplay.innerText = p1Tricks;
             els.p2TricksDisplay.innerText = p2Tricks;
+            renderSteps(p1Tricks);
+            renderTicks();
+            document.getElementById('p1StepLabel').innerText = (gameState.p1Name || 'P1').substring(0, 12) + ' →';
+            document.getElementById('p2StepLabel').innerText = '← ' + (gameState.p2Name || 'P2').substring(0, 12);
         }
 
-        function updateCard(cardEl, pointEl, statusEl, result) {
-            pointEl.innerText = result.points > 0 ? "+" + result.points : result.points;
+        function updateCard(cardEl, pointEl, statusEl, result, bonus = 0) {
+            const total = result.points + bonus;
+            pointEl.innerText = total > 0 ? "+" + total : total;
             statusEl.innerText = result.status;
-            statusEl.className = `text-[10px] font-bold uppercase mb-0 ${result.style}`;
-            cardEl.className = `bg-white rounded-lg p-3 shadow-md border-2 transition-all duration-300 transform flex flex-col justify-between h-[18vh] min-h-[120px] ${result.bg}`;
-            if(result.status === "Greedy") {
-                cardEl.classList.add("bg-red-50");
-            } else if (result.status === "Humble" || result.status === "Victorious") {
-                cardEl.classList.add("bg-amber-50");
-            } else {
-                cardEl.classList.remove("bg-red-50", "bg-amber-50");
-            }
+            cardEl.dataset.s = result.status.toLowerCase(); // colours come from CSS: humble / defeated / victorious / greedy
         }
 
         function submitRound() {
+            if (gameState.isGameOver) { checkWin(); return; }
+            gameState.history = gameState.history || [];
+            gameState.history.push({ p1: gameState.scores.p1, p2: gameState.scores.p2, round: gameState.round });
             const p1Tricks = parseInt(els.tricksSlider.value);
             const p2Tricks = 13 - p1Tricks;
             const r1 = calculatePoints(p1Tricks);
@@ -439,8 +452,22 @@
                 updateUI();
                 saveGame();
             } else {
+                updateUI();
                 saveGame();
             }
+        }
+
+        function undoRound() {
+            if (!gameState.history || !gameState.history.length) return;
+            const prev = gameState.history.pop();
+            gameState.scores.p1 = prev.p1;
+            gameState.scores.p2 = prev.p2;
+            gameState.round = prev.round;
+            gameState.isGameOver = false;
+            els.victoryModal.classList.add('hidden');
+            updateUI();
+            updateTrickCalc();
+            saveGame();
         }
 
         function checkWin() {
@@ -462,10 +489,16 @@
 
         function updateUI() {
             els.roundNumber.innerText = gameState.round;
+            document.getElementById('winTarget').innerText = gameState.winScore;
+            document.getElementById('targetChip').classList.toggle('hidden', !gameState.activeGame);
+            document.getElementById('p1Progress').style.width = Math.min(100, gameState.scores.p1 / gameState.winScore * 100) + '%';
+            document.getElementById('p2Progress').style.width = Math.min(100, gameState.scores.p2 / gameState.winScore * 100) + '%';
             els.p1CurrentScore.innerText = gameState.scores.p1;
             els.p2CurrentScore.innerText = gameState.scores.p2;
             els.p1LeaderIndicator.style.opacity = gameState.scores.p1 > gameState.scores.p2 ? "1" : "0";
             els.p2LeaderIndicator.style.opacity = gameState.scores.p2 > gameState.scores.p1 ? "1" : "0";
+            const undoBtn = document.getElementById('undoBtn');
+            if (undoBtn) undoBtn.disabled = !(gameState.history && gameState.history.length);
         }
 
         updateTrickCalc();

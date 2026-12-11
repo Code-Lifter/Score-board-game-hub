@@ -45,11 +45,11 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="text-[#3A2B1F] h-screen flex flex-col overflow-hidden">
+<body class="text-[#3A2B1F] h-screen h-[100dvh] flex flex-col overflow-hidden">
     <!-- Navbar -->
 <div id="nav-placeholder"></div>
 
-    <div class="max-w-lg mx-auto bg-[#F3E9CE] w-full h-full shadow-2xl flex flex-col relative border-x border-black/10">
+    <div class="max-w-lg mx-auto bg-[#F3E9CE] w-full flex-1 min-h-0 shadow-2xl flex flex-col relative border-x border-black/10">
         
         <!-- Header -->
         <div class="bg-[#3A2B1F] text-[#E7D9B9] py-3 text-center border-b-4 border-[#C1543F] shadow-md z-30 flex-none relative">
@@ -170,8 +170,9 @@
 
     function updateScore(rowId, playerIdx, val) {
         const key = `${rowId}-${playerIdx}`;
-        if (val === "" || val === null) delete state.scores[key];
-        else state.scores[key] = parseInt(val);
+        const n = parseInt(val, 10);
+        if (val === "" || val === null || isNaN(n)) delete state.scores[key];
+        else state.scores[key] = Math.max(0, n);
         
         saveState();
         renderSubtotals();
@@ -185,12 +186,25 @@
         renderUI();
     }
 
+    function removeAnimalRow() {
+        if (state.animalCount <= 1) return;
+        const id = `animal${state.animalCount}`;
+        const hasScores = Object.keys(state.scores).some(k => k.startsWith(id + '-'));
+        if (hasScores && !confirm(`Animal ${state.animalCount} has scores. Remove it anyway?`)) return;
+        Object.keys(state.scores).forEach(k => { if (k.startsWith(id + '-')) delete state.scores[k]; });
+        state.animalCount--;
+        saveState();
+        renderUI();
+    }
+
     function renderUI() {
         renderHeader();
         renderBody();
         renderSubtotals();
         renderFooter();
     }
+
+    function escAttr(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
     function renderHeader() {
         let html = `
@@ -202,7 +216,7 @@
         for (let i = 0; i < state.playerCount; i++) {
             html += `
                 <th class="p-1 border-l border-black/10 bg-[#E7D9B9] relative group focus-within:bg-white transition-colors">
-                    <input type="text" value="${state.playerNames[i]}" oninput="updateName(${i}, this.value)"
+                    <input type="text" value="${escAttr(state.playerNames[i])}" oninput="updateName(${i}, this.value)" maxlength="16"
                         class="w-full bg-transparent text-center font-display font-bold text-[#3A2B1F] placeholder-black/30 focus:outline-none text-xs md:text-sm truncate px-1"
                         placeholder="Player ${i+1}">
                 </th>`;
@@ -219,9 +233,9 @@
             if (row.type === 'header') {
                 // The highly visible Add Animal button
                 const btnHtml = row.addBtn ? 
-                    `<button onclick="addAnimalRow()" class="bg-[#6F8F4E] text-white px-3 py-1 rounded shadow-md border border-black/20 hover:brightness-110 active:scale-95 transition-all text-[10px] tracking-widest font-extrabold flex items-center gap-1.5 cursor-pointer">
+                    `<div class="flex items-center gap-1.5">${state.animalCount > 1 ? `<button onclick="removeAnimalRow()" title="Remove last animal row" class="bg-white/70 text-[#6b5a48] px-2 py-1 rounded shadow-sm border border-black/20 hover:bg-white active:scale-95 transition-all text-[10px] font-extrabold cursor-pointer"><i class="fas fa-minus"></i></button>` : ''}<button onclick="addAnimalRow()" class="bg-[#6F8F4E] text-white px-3 py-1 rounded shadow-md border border-black/20 hover:brightness-110 active:scale-95 transition-all text-[10px] tracking-widest font-extrabold flex items-center gap-1.5 cursor-pointer">
                         <i class="fas fa-plus"></i> ADD ANIMAL
-                    </button>` : '';
+                    </button></div>` : '';
                     
                 html += `<tr>
                     <td colspan="${state.playerCount + 1}" class="bg-[#D8C69C]/50 px-2 py-1.5 border-y border-black/10 shadow-inner align-middle">
@@ -248,7 +262,7 @@
                     const val = state.scores[`${row.id}-${p}`] ?? '';
                     html += `<td class="p-0 border-l border-black/10 text-center align-middle bg-white/20">
                         <input type="number" pattern="[0-9]*" inputmode="numeric" min="0" value="${val}" placeholder="-"
-                            onchange="updateScore('${row.id}', ${p}, this.value)" onfocus="this.select()"
+                            oninput="updateScore('${row.id}', ${p}, this.value)" onblur="if(this.value!=='' && String(state.scores['${row.id}-${p}'] ?? '')!==this.value) this.value = state.scores['${row.id}-${p}'] ?? ''" onfocus="this.select()"
                             class="score-input w-full h-full text-center rounded-none p-0">
                     </td>`;
                 }
@@ -296,9 +310,15 @@
                 <span class="text-[0.55rem] text-white/50">TOTAL</span>
             </td>`;
 
+        // Tiebreaker: among players tied on the top score, most animal cubes wins (still tied = shared win)
+        const tied = totals.map((t, p) => p).filter(p => totals[p] === maxScore && maxScore > 0);
+        const cubes = p => state.scores[`cubes-${p}`] || 0;
+        const bestCubes = Math.max(...tied.map(cubes), 0);
+        const winners = tied.length > 1 ? tied.filter(p => cubes(p) === bestCubes) : tied;
+
         for (let p = 0; p < state.playerCount; p++) {
             const score = totals[p];
-            const isWinner = score === maxScore && score > 0;
+            const isWinner = winners.includes(p);
             const winnerClass = isWinner ? 'winner-text font-bold text-3xl' : 'text-[#E7D9B9]/70 text-xl';
             const crown = isWinner ? '<div class="absolute top-1 left-1/2 transform -translate-x-1/2 text-[#DFAE33] text-[10px]"><i class="fas fa-crown"></i></div>' : '';
 
