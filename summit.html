@@ -16,6 +16,24 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* thin visible scrollbar for the tracks on small screens */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(28,25,23,.35) transparent; -webkit-overflow-scrolling: touch; }
+.thin-scroll::-webkit-scrollbar { height: 4px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: rgba(28,25,23,.35); border-radius: 4px; }
+
+/* resource icons inside ability text (match the track label circles) */
+.ability-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; margin: 0 .08em; border-radius: 9999px; background: #1c1917; color: #fff; vertical-align: -0.12em; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.ability-icon i { font-size: .5em; }
+
+/* Track piece colours: --t (0-100) = how far along the track; shades from pale to the character colour */
+.track-btn { background: color-mix(in srgb, var(--char, #8a8a8a) calc(var(--t, 0) * 1%), #f7f6f1); color: #292524; cursor: pointer; }
+.track-btn.dark-text { color: #fff; }
+.track-btn:hover { filter: brightness(.9); }
+.track-btn.is-active { background: #1c1917 !important; color: #fff !important; transform: scale(1.14); z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,.4); filter: none; }
+.track-btn.is-off { opacity: .3; }
+#speed-blocks-container .track-btn { cursor: default; }
+#speed-blocks-container .track-btn:hover { filter: none; }
+
 /* PUZZLE PIECE CSS GEOMETRY */
 .track-btn {
     width: 44px;
@@ -63,13 +81,13 @@
 }
     </style>
 </head>
-<body class="bg-[#d2b641] text-stone-900 min-h-screen flex flex-col antialiased overflow-x-hidden">
+<body class="bg-[#3f4954] text-stone-900 min-h-screen flex flex-col antialiased overflow-x-hidden">
 <div id="nav-placeholder"></div>
-<div class="flex-grow flex items-center justify-center p-4">
+<div class="flex-grow w-full max-w-6xl mx-auto flex flex-col md:flex-row items-stretch md:items-start justify-center gap-4 md:gap-6 p-3 md:p-6">
 
 
         <!-- LEFT COLUMN: ID BADGE / CLIPBOARD -->
-        <div class="w-full md:w-1/4 flex flex-col space-y-4 relative z-10 shrink-0">
+        <div class="w-full md:w-64 flex flex-col space-y-4 relative z-10 shrink-0">
             <select id="character-select" onchange="loadCharacter(this.value)" class="w-full bg-stone-800 border-2 border-stone-900 text-stone-100 font-bold p-2 rounded shadow-lg focus:outline-none focus:border-amber-500 uppercase tracking-widest text-sm">
                 <!-- Options injected via JS -->
             </select>
@@ -88,14 +106,14 @@
                     <div class="flex flex-col justify-between py-1 w-full">
                         <p class="text-[9px] uppercase font-bold text-stone-600 leading-none">Equipped Gear</p>
                         <div class="flex items-center justify-between space-x-1 bg-stone-400/20 p-1 rounded">
-                            <button onclick="adjustGear(-1)" class="w-6 h-6 flex items-center justify-center bg-stone-700 text-white rounded hover:bg-stone-900"><i class="fa-solid fa-minus text-[10px]"></i></button>
-                            <span id="gear-weight-display" class="font-bold text-lg text-center text-stone-900">0</span>
-                            <button onclick="adjustGear(1)" class="w-6 h-6 flex items-center justify-center bg-stone-700 text-white rounded hover:bg-stone-900"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                            <button onclick="adjustGear(-1)" aria-label="Gear minus" class="w-9 h-9 flex items-center justify-center bg-stone-700 text-white rounded-md hover:bg-stone-900 active:scale-95 transition"><i class="fa-solid fa-minus text-xs"></i></button>
+                            <span id="gear-weight-display" class="font-bold text-xl text-center text-stone-900">0</span>
+                            <button onclick="adjustGear(1)" aria-label="Gear plus" class="w-9 h-9 flex items-center justify-center bg-stone-700 text-white rounded-md hover:bg-stone-900 active:scale-95 transition"><i class="fa-solid fa-plus text-xs"></i></button>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-[#e4e1d5] p-3 border border-stone-400 shadow-inner font-typewriter transform rotate-1">
+                <div class="hidden md:block bg-[#e4e1d5] p-3 border border-stone-400 shadow-inner font-typewriter transform rotate-1">
                     <div id="char-name" class="text-xl font-bold border-b border-stone-400 pb-1 mb-2 text-stone-900 truncate">-</div>
                     <div class="text-xs uppercase text-stone-600">Name</div>
                     <div class="flex mt-2">
@@ -124,56 +142,60 @@
         </div>
 
         <!-- RIGHT COLUMN: THE PAPER PLAYER MAT -->
-        <div class="w-full bg-[#e5e4de] shadow-2xl relative border-l-4 border-white/40 overflow-hidden" style="clip-path: polygon(0 0, 100% 2%, 99% 98%, 1% 100%); min-height: 500px;">
+        <div id="player-mat" class="w-full rounded-xl shadow-2xl p-2 md:p-3 transition-colors duration-300" style="background:var(--char)">
+          <div class="bg-[#efeee9] rounded-lg overflow-hidden relative">
             
-            <div class="bg-[#f0f0eb] border-b-2 border-stone-300/50 p-4 pl-8 mb-6 shadow-sm">
-                <div class="flex items-start">
-                    <span class="text-[10px] uppercase font-bold text-stone-400 tracking-widest mr-4 mt-2 shrink-0">Abilities:</span>
-                    <p id="char-ability" class="font-handwriting text-2xl text-stone-800 leading-tight">-</p>
+            <div class="bg-white border-b-2 border-stone-300/60 p-3 pl-5 md:p-4 md:pl-8 mb-4 md:mb-6">
+                <div class="flex items-start gap-3">
+                    <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-start">
+                        <span class="text-[10px] uppercase font-bold text-stone-400 tracking-widest sm:mr-4 sm:mt-2 shrink-0">Abilities:</span>
+                        <p id="char-ability" class="font-handwriting text-xl md:text-2xl text-stone-800 leading-tight">-</p>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-center gap-1">
+                        <div class="w-14 h-14 bg-stone-900 text-white rounded font-black text-3xl shadow-lg flex items-center justify-center border-2 border-stone-700" id="current-speed-value">6</div>
+                        <span class="text-[9px] uppercase font-bold tracking-widest text-stone-500">Speed</span>
+                        <span id="speed-modifier-badge" class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-stone-300 text-stone-600 uppercase tracking-wider hidden border border-stone-400 whitespace-nowrap">Pen: 0</span>
+                    </div>
                 </div>
             </div>
 
             <!-- TRACKS AREA: Strictly horizontal using w-max -->
-            <div class="px-8 pb-8 space-y-5 overflow-x-auto no-scrollbar">
+            <div class="px-4 md:px-8 pb-4 space-y-5 overflow-x-auto thin-scroll">
                 
                 <div class="flex items-center w-max">
-                    <div class="w-8 h-8 rounded-full bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 border-2 border-[#e5e4de] mr-2"><i class="fa-solid fa-bars text-xs"></i></div>
+                    <div class="w-8 h-8 rounded-md bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 mr-2"><i class="fa-solid fa-bars text-xs"></i></div>
                     <div id="food-track-container" class="flex items-center relative py-1"></div>
                 </div>
 
                 <div class="flex items-center w-max">
-                    <div class="w-8 h-8 rounded-full bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 border-2 border-[#e5e4de] mr-2"><i class="fa-solid fa-bottle-water text-xs"></i></div>
+                    <div class="w-8 h-8 rounded-md bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 mr-2"><i class="fa-solid fa-bottle-water text-xs"></i></div>
                     <div id="oxygen-track-container" class="flex items-center relative py-1"></div>
                 </div>
 
                 <div class="flex items-center w-max">
-                    <div class="w-8 h-8 rounded-full bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 border-2 border-[#e5e4de] mr-2"><i class="fa-solid fa-dumbbell text-xs"></i></div>
+                    <div class="w-8 h-8 rounded-md bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 mr-2"><i class="fa-solid fa-dumbbell text-xs"></i></div>
                     <div id="weight-track-container" class="flex items-center relative py-1"></div>
                 </div>
 
                 <div class="flex items-center w-max">
-                    <div class="w-8 h-8 rounded-full bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 border-2 border-[#e5e4de] mr-2"><i class="fa-solid fa-plus text-xs"></i></div>
+                    <div class="w-8 h-8 rounded-md bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 mr-2"><i class="fa-solid fa-plus text-xs"></i></div>
                     <div id="health-track-container" class="flex items-center relative py-1"></div>
                 </div>
 
-                <div class="flex items-center w-max mt-8">
-                    <div class="w-8 h-8 rounded-full bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 border-2 border-[#e5e4de] mr-2"><i class="fa-solid fa-shoe-prints text-xs transform -rotate-90"></i></div>
+                <div class="flex items-center w-max mt-6">
+                    <div class="w-8 h-8 rounded-md bg-stone-900 flex items-center justify-center text-white font-bold shrink-0 shadow-md z-10 mr-2"><i class="fa-solid fa-shoe-prints text-xs transform -rotate-90"></i></div>
                     <div id="speed-blocks-container" class="flex items-center relative py-1"></div>
-                    
-                    <div class="ml-6 flex items-center gap-3 shrink-0">
-                        <span id="speed-modifier-badge" class="px-2 py-1 text-[10px] font-bold rounded bg-stone-300 text-stone-600 uppercase tracking-widest hidden border border-stone-400">Pen: 0</span>
-                        <div class="w-12 h-12 bg-stone-900 text-white rounded font-black text-2xl shadow-lg flex items-center justify-center border-2 border-stone-700" id="current-speed-value">6</div>
-                    </div>
                 </div>
 
             </div>
 
 
-            <div class="absolute bottom-4 right-6 text-right">
-                <button onclick="resetBoard()" class="text-[10px] font-bold uppercase tracking-widest text-stone-500 hover:text-red-700 transition">
+            <div class="px-4 md:px-8 pb-6 pt-2 text-right">
+                <button onclick="confirmReset()" class="text-[10px] font-bold uppercase tracking-widest text-stone-500 hover:text-red-700 transition">
                     <i class="fa-solid fa-rotate-left mr-1"></i> Reset Mat
                 </button>
             </div>
+          </div>
         </div>
     </div>
 
@@ -181,7 +203,8 @@
         
 const characterData = {
     bruce: {
-        name: "Dr. Bruce Pynner", 
+        name: "Dr. Bruce Pynner",
+        color: "#6d3b72", 
         age: 42, 
         height: "189cm", 
         baseWeight: "98.2 kg", 
@@ -210,7 +233,8 @@ const characterData = {
         }
     },
     kathy: {
-        name: "Kathy Taylor", 
+        name: "Kathy Taylor",
+        color: "#5d6b37", 
         age: 30, 
         height: "165cm", 
         baseWeight: "54.7 kg", 
@@ -239,7 +263,8 @@ const characterData = {
         }
     },
     vince: {
-        name: "Vince Mirabelli", 
+        name: "Vince Mirabelli",
+        color: "#b8282f", 
         age: 36, 
         height: "191.5cm", 
         baseWeight: "92.9 kg", 
@@ -269,6 +294,7 @@ const characterData = {
     },
     wilma: {
         name: "Wilma Hezemans",
+        color: "#e07a2a",
         age: 58,
         height: "181.6cm",
         baseWeight: "79.4 kg",
@@ -298,6 +324,7 @@ const characterData = {
     },
     joseph: {
         name: "Joseph IV",
+        color: "#c4a12e",
         age: 33,
         height: "170cm",
         baseWeight: "68 kg",
@@ -327,6 +354,7 @@ const characterData = {
     },
     connor: {
         name: "Connor McKinnon",
+        color: "#3a3f94",
         age: 15,
         height: "160cm",
         baseWeight: "45.4 kg",
@@ -368,21 +396,68 @@ const characterData = {
                 option.text = characterData[key].name;
                 select.appendChild(option);
             });
-            loadCharacter(Object.keys(characterData)[0]);
+            const saved = loadSaved();
+            const startId = characterData[saved.charId] ? saved.charId : Object.keys(characterData)[0];
+            select.value = startId;
+            loadCharacter(startId);
         });
+
+        // ---- Save / restore (each character keeps its own mat) ----
+        const SAVE_KEY = 'summit.mat.v1';
+        let currentId = null;
+        function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
+        function save() {
+            if (!currentId) return;
+            const data = loadSaved();
+            data.charId = currentId;
+            data.byChar = data.byChar || {};
+            data.byChar[currentId] = states;
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+        }
+        function confirmReset() {
+            if (confirm(`Reset ${currentChar.name}'s mat?`)) resetBoard();
+        }
+        function setToggleUI() {
+            const night = states.isNight;
+            const c = night ? 'indigo-900' : 'cyan-700';
+            document.getElementById('day-night-toggle').className = `relative w-12 h-6 flex items-center rounded-full bg-${c} transition-colors duration-300 focus:outline-none px-1 shadow-inner shrink-0`;
+            document.getElementById('toggle-knob').className = `w-4 h-4 rounded-full ${night ? 'bg-stone-300 translate-x-6' : 'bg-stone-100 translate-x-0'} shadow-md transform transition-transform duration-300 flex items-center justify-center text-${c}`;
+            document.getElementById('toggle-icon').className = `fa-solid ${night ? 'fa-moon' : 'fa-sun'} text-[8px]`;
+        }
+        function renderAll() {
+            setToggleUI();
+            document.getElementById('gear-weight-display').innerText = states.gearCards;
+            ['food', 'oxygen', 'weight', 'health'].forEach(t => updateTrackUI(t, states[t]));
+            calculateSpeed();
+            save();
+        }
+
+        // Turn [food] / [oxygen] / [weight] / [health] / [x2 health] in ability text into the same icons the tracks use
+        const RESOURCE_ICONS = { food: 'fa-bars', oxygen: 'fa-bottle-water', weight: 'fa-dumbbell', health: 'fa-plus' };
+        function abilityHTML(text) {
+            const esc = String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            return esc.replace(/\[(?:x(\d+)\s*)?(food|oxygen|weight|health)\]/gi, (m, mult, res) => {
+                const icon = `<span class="ability-icon" title="${res}"><i class="fa-solid ${RESOURCE_ICONS[res.toLowerCase()]}"></i></span>`;
+                return mult ? `<span class="whitespace-nowrap">×${mult}${icon}</span>` : icon;
+            });
+        }
 
         function loadCharacter(charId) {
             currentChar = characterData[charId];
+            currentId = charId;
+            document.getElementById('player-mat').style.setProperty('--char', currentChar.color || '#6c7d8a');
             
             document.getElementById('char-name').innerText = currentChar.name;
             document.getElementById('char-age').innerText = currentChar.age;
             document.getElementById('char-height').innerText = currentChar.height;
             document.getElementById('char-weight').innerText = currentChar.baseWeight;
-            document.getElementById('char-ability').innerText = currentChar.ability;
+            document.getElementById('char-ability').innerHTML = abilityHTML(currentChar.ability);
             document.getElementById('char-icon').className = `fa-solid ${currentChar.icon} text-6xl mt-2`;
 
             generateTracks();
-            resetBoard();
+            const saved = (loadSaved().byChar || {})[charId];
+            if (saved) { states = Object.assign({ food: 0, oxygen: 0, weight: 0, health: currentChar.tracks.health.max, gearCards: 0, isNight: false }, saved); renderAll(); }
+            else resetBoard();
         }
 
 function generateTracks() {
@@ -418,7 +493,8 @@ function generateTracks() {
                     const isStartBlock = trackName === 'speed' ? false : (val === 0 && !reverse) || (val === max && reverse);
                     const label = isStartBlock && val === 0 ? '' : val; 
                     
-                    htmlString += `<button onclick="setTrack('${trackName}', ${val})" id="${trackName}-${val}" class="track-btn ${shapeClass} bg-[#cfccc0] text-stone-700 hover:bg-[#c39b33] hover:text-white shadow-sm">${label}</button>`;
+                    const t = val === 0 ? 0 : Math.round(12 + (val / max) * 88); // shade: pale (low) -> character colour (high)
+                    htmlString += `<button onclick="setTrack('${trackName}', ${val})" id="${trackName}-${val}" style="--t:${t}" class="track-btn ${shapeClass} ${t > 55 ? 'dark-text' : ''}">${label}</button>`;
                 });
                 
                 container.innerHTML = htmlString;
@@ -439,43 +515,16 @@ function generateTracks() {
             // the container div itself, e.g. "food-track-container" starts with "food-",
             // which corrupted the container's layout classes and collapsed the whole track.)
             const container = document.getElementById(`${track}-track-container`);
-            const buttons = container.querySelectorAll('button');
-            const activeClass = 'bg-[#c39b33] text-stone-900 shadow-md transform scale-105 z-20';
-            const inactiveClass = 'bg-[#cfccc0] text-stone-700 hover:bg-[#b08c2d] hover:text-white';
-
-            buttons.forEach(btn => {
-                const btnVal = parseInt(btn.id.split('-')[1]);
-                
-                // We must carefully preserve the shape classes (track-start, track-end) during update
-                let currentClasses = btn.className;
-                let shapeClass = '';
-                if (currentClasses.includes('track-start')) shapeClass = 'track-start';
-                if (currentClasses.includes('track-end')) shapeClass = 'track-end';
-
-                if (btnVal === activeVal) {
-                    btn.className = `track-btn ${shapeClass} ${activeClass}`;
-                } else {
-                    btn.className = `track-btn ${shapeClass} ${inactiveClass}`;
-                }
+            container.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('is-active', parseInt(btn.id.split('-')[1]) === activeVal);
             });
         }
 
         function toggleTime() {
             states.isNight = !states.isNight;
-            const toggleBtn = document.getElementById('day-night-toggle');
-            const knob = document.getElementById('toggle-knob');
-            const icon = document.getElementById('toggle-icon');
-
-            if (states.isNight) {
-                toggleBtn.className = "relative w-12 h-6 flex items-center rounded-full bg-indigo-900 transition-colors duration-300 focus:outline-none px-1 shadow-inner shrink-0";
-                knob.className = "w-4 h-4 rounded-full bg-stone-300 shadow-md transform translate-x-6 transition-transform duration-300 flex items-center justify-center text-indigo-900";
-                icon.className = "fa-solid fa-moon text-[8px]";
-            } else {
-                toggleBtn.className = "relative w-12 h-6 flex items-center rounded-full bg-cyan-700 transition-colors duration-300 focus:outline-none px-1 shadow-inner shrink-0";
-                knob.className = "w-4 h-4 rounded-full bg-stone-100 shadow-md transform translate-x-0 transition-transform duration-300 flex items-center justify-center text-cyan-700";
-                icon.className = "fa-solid fa-sun text-[8px]";
-            }
+            setToggleUI();
             calculateSpeed();
+            save();
         }
 
         function adjustGear(delta) {
@@ -489,6 +538,7 @@ function generateTracks() {
             
             updateTrackUI('weight', states.weight);
             calculateSpeed();
+            save();
         }
 
         function setTrack(track, value) {
@@ -516,6 +566,7 @@ function generateTracks() {
             states[track] = value;
             updateTrackUI(track, value);
             calculateSpeed();
+            save();
         }
 
         function calculateSpeed() {
@@ -551,18 +602,8 @@ function generateTracks() {
                 const block = document.getElementById(`speed-${i}`);
                 if (block) {
                     
-                    let currentClasses = block.className;
-                    let shapeClass = '';
-                    if (currentClasses.includes('track-start')) shapeClass = 'track-start';
-                    if (currentClasses.includes('track-end')) shapeClass = 'track-end';
-
-                    if (i === finalSpeed) {
-                        block.className = `track-btn ${shapeClass} bg-[#c39b33] text-stone-900 shadow-md transform scale-110 z-20`;
-                    } else if (i > finalSpeed) {
-                        block.className = `track-btn ${shapeClass} bg-[#e0ded6] text-stone-400 opacity-60 shadow-sm`;
-                    } else {
-                        block.className = `track-btn ${shapeClass} bg-[#cfccc0] text-stone-700 shadow-sm`;
-                    }
+                    block.classList.toggle('is-active', i === finalSpeed);
+                    block.classList.toggle('is-off', i > finalSpeed);
                 }
             }
         }
@@ -577,18 +618,7 @@ function generateTracks() {
                 isNight: false 
             };
             
-            document.getElementById('day-night-toggle').className = "relative w-12 h-6 flex items-center rounded-full bg-cyan-700 transition-colors duration-300 focus:outline-none px-1 shadow-inner shrink-0";
-            document.getElementById('toggle-knob').className = "w-4 h-4 rounded-full bg-stone-100 shadow-md transform translate-x-0 transition-transform duration-300 flex items-center justify-center text-cyan-700";
-            document.getElementById('toggle-icon').className = "fa-solid fa-sun text-[8px]";
-            
-            document.getElementById('gear-weight-display').innerText = '0';
-            
-            updateTrackUI('food', 0);
-            updateTrackUI('oxygen', 0);
-            updateTrackUI('weight', 0);
-            updateTrackUI('health', currentChar.tracks.health.max);
-            
-            calculateSpeed();
+            renderAll();
         }
 
     </script>
