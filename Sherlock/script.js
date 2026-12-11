@@ -163,7 +163,7 @@ function renderInformants(data) {
           .map(
             (info) => `
 <div class="informant-card">
-  <img src="images/${info.image}" alt="${info.name}" class="informant-img" />
+  <img src="images/${info.image}" alt="${info.name.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()}" class="informant-img" loading="lazy" />
   <div class="informant-content">
     <div class="informant-header">
       <h3 class="informant-name">${info.name}</h3>
@@ -178,77 +178,93 @@ function renderInformants(data) {
       }
       
       // --- VERTICAL SCRUBBER LOGIC ---
+      // renderScrubber() only redraws the letters; the drag listeners are attached once (setupScrubber),
+      // otherwise every search keystroke would stack another set of listeners.
       function renderScrubber(data) {
         const scrubber = document.getElementById("scrubber");
-        const indicator = document.getElementById("scrubIndicator");
         if (!scrubber) return;
-
-        if (data.length === 0) {
-          scrubber.innerHTML = "";
-          return;
-        }
-
         const uniqueLetters = [...new Set(data.map((item) => item.name.charAt(0).toUpperCase()))].sort();
-
         scrubber.innerHTML = uniqueLetters
           .map((letter) => `<div class="scrub-letter" data-letter="${letter}">${letter}</div>`)
           .join("");
+        scrubber.style.display = uniqueLetters.length ? "" : "none";
+      }
 
+      function setupScrubber() {
+        const scrubber = document.getElementById("scrubber");
+        const indicator = document.getElementById("scrubIndicator");
+        if (!scrubber) return;
         let isDragging = false;
+        let lastLetter = null;
+
+        // Pick the letter level with the finger, even if it drifts sideways off the strip
+        const letterAtY = (clientY) => {
+          const letters = scrubber.querySelectorAll(".scrub-letter");
+          if (!letters.length) return null;
+          for (const el of letters) {
+            const r = el.getBoundingClientRect();
+            if (clientY < r.bottom) return el;
+          }
+          return letters[letters.length - 1];
+        };
 
         const handleScrub = (e) => {
-          e.preventDefault(); 
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          e.preventDefault();
           const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const target = letterAtY(clientY);
+          if (!target) return;
+          const letter = target.dataset.letter;
 
-          const target = document.elementFromPoint(clientX, clientY);
-
-          if (target && target.classList.contains("scrub-letter")) {
-            const letter = target.dataset.letter;
-            
-            if (indicator) {
-              indicator.textContent = letter;
-              indicator.style.top = `${clientY}px`;
-              indicator.classList.add("visible");
+          scrubber.querySelectorAll(".active-scrub").forEach((el) => el.classList.remove("active-scrub"));
+          target.classList.add("active-scrub");
+          if (indicator) {
+            indicator.textContent = letter;
+            indicator.style.top = `${clientY}px`;
+            indicator.classList.add("visible");
+          }
+          if (letter === lastLetter) return;
+          lastLetter = letter;
+          for (const header of document.querySelectorAll("#directoryList .letter-header")) {
+            if (header.textContent === letter) {
+              header.scrollIntoView({ behavior: "auto", block: "start" });
+              break;
             }
-            
-            const headers = document.querySelectorAll(".letter-header");
-            for (let header of headers) {
-              if (header.textContent === letter) {
-                header.scrollIntoView({ behavior: "auto", block: "start" });
-                break;
-              }
-            }
-          } else if (indicator) {
-            indicator.classList.remove("visible");
           }
         };
 
         const stopScrubbing = () => {
+          if (!isDragging) return;
           isDragging = false;
+          lastLetter = null;
           if (indicator) indicator.classList.remove("visible");
+          scrubber.querySelectorAll(".active-scrub").forEach((el) => el.classList.remove("active-scrub"));
         };
 
         scrubber.addEventListener("mousedown", (e) => { isDragging = true; handleScrub(e); });
-        window.addEventListener("mouseup", stopScrubbing);
         window.addEventListener("mousemove", (e) => { if (isDragging) handleScrub(e); });
+        window.addEventListener("mouseup", stopScrubbing);
 
         scrubber.addEventListener("touchstart", (e) => { isDragging = true; handleScrub(e); }, { passive: false });
         scrubber.addEventListener("touchmove", (e) => { if (isDragging) handleScrub(e); }, { passive: false });
         window.addEventListener("touchend", stopScrubbing);
         window.addEventListener("touchcancel", stopScrubbing);
       }
+      setupScrubber();
 
       // --- LIVE SEARCH ---
+      // lower-case, strip accents (Crédit -> credit) and squash extra spaces
+      const normalise = (str) =>
+        String(str).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
 
       searchInput.addEventListener("input", (e) => {
-        const searchTerm = e.target.value.toLowerCase();
+        const searchTerm = normalise(e.target.value);
 
-        const filteredData = masterDirectoryData.filter(
-          (item) =>
-            item.name.toLowerCase().includes(searchTerm) ||
-            item.location.toLowerCase().includes(searchTerm),
-        );
+        const filteredData = searchTerm
+          ? masterDirectoryData.filter(
+              (item) => normalise(item.name).includes(searchTerm) || normalise(item.location).includes(searchTerm),
+            )
+          : masterDirectoryData;
 
         renderDirectory(filteredData);
         renderScrubber(filteredData);
