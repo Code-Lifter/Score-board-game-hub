@@ -174,6 +174,8 @@
       letter-spacing: 0.04em;
     }
     .evil-role { color: var(--evil-hi); }
+    .role-check.over-limit { opacity: 0.4; }
+    .role-check.over-limit:hover { opacity: 0.7; }
     .good-role { color: var(--good-hi); }
 
     /* ── FIXED ROLE BADGES ── */
@@ -264,71 +266,102 @@
       flex-shrink: 0;
     }
 
-    /* ── PARCHMENT (SCRIPT) ── */
-    #firstNightSection {
-      background: var(--parchment);
-      background-image: radial-gradient(ellipse at 50% 100%, rgba(180,140,60,0.12) 0%, transparent 60%);
-      border: 1px solid #c8a060;
-      border-radius: 3px;
-      box-shadow: 0 0 0 4px rgba(240,230,200,0.07), 0 0 0 5px rgba(180,140,60,0.25), 0 20px 64px rgba(0,0,0,0.9);
+    /* ── PASS THE PHONE ── */
+    .deal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
+    .deal-intro { font-size: 1rem; color: var(--text-dim); line-height: 1.5; margin-bottom: 1.25rem; }
+    .text-btn {
+      font-family: 'Crimson Text', serif; font-size: 0.95rem; color: var(--text-dim);
+      background: none; border: none; cursor: pointer; text-underline-offset: 4px;
     }
+    .text-btn:hover { color: var(--gold-hi); text-decoration: underline; }
+    .text-btn:focus-visible, .player-card:focus-visible, .reveal-close:focus-visible, .gen-btn:focus-visible {
+      outline: 2px solid var(--gold-hi); outline-offset: 2px;
+    }
+    .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
-    #firstNightSection h2 {
-      font-family: 'Cinzel', serif;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink);
-      text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    .name-grid { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+    @media (min-width: 560px) { .name-grid { grid-template-columns: 1fr 1fr; } }
+    .name-row { display: flex; align-items: center; gap: 0.7rem; }
+    .name-num {
+      flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%;
+      display: grid; place-items: center;
+      font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: 600;
+      color: var(--gold); background: var(--bg); border: 1px solid var(--border);
     }
+    .name-input {
+      flex: 1; min-width: 0; height: 3rem; padding: 0 0.9rem;
+      font-family: 'Crimson Text', serif; font-size: 1.1rem; color: var(--parchment);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 2px;
+    }
+    .name-input::placeholder { color: var(--text-dim); opacity: 0.7; }
+    .name-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200,144,42,0.25); }
 
-    #firstNightList li {
-      font-family: 'Crimson Text', serif;
-      font-size: 1.25rem;
-      line-height: 1.75;
-      color: var(--ink);
-      padding: 0.6rem 0;
-      border-bottom: 1px solid rgba(140,100,40,0.14);
+    .leader-line { font-size: 1.05rem; margin-bottom: 1rem; }
+    .player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (min-width: 560px) { .player-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    .player-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+      min-height: 7.5rem; padding: 1rem 0.75rem; cursor: pointer;
+      background: linear-gradient(180deg, var(--raised), var(--surface));
+      border: 1px solid var(--border-hi); border-radius: 2px; color: var(--parchment);
+      box-shadow: 0 6px 22px -10px rgba(200,144,42,0.5);
+      transition: transform 0.1s, border-color 0.15s;
     }
-    #firstNightList li:last-child { border-bottom: none; }
-    #firstNightList li::marker {
-      font-family: 'Cinzel', serif;
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 0.9em;
+    .player-card:hover { border-color: var(--gold); }
+    .player-card:active { transform: scale(0.98); }
+    .player-card.done { background: var(--bg); border-color: var(--border); color: var(--text-dim); box-shadow: none; }
+    .player-card .mark {
+      width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center;
+      font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.1rem;
+      color: var(--gold-hi); background: rgba(200,144,42,0.12); border: 1px solid var(--border-hi);
     }
+    .player-card.done .mark { color: var(--text-dim); background: var(--raised); border-color: var(--border); }
+    .player-card .pname { font-size: 1.15rem; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+    .player-card .hint { font-size: 0.8rem; color: var(--gold); opacity: 0.85; }
+    .player-card.done .hint { color: var(--text-dim); }
 
-    /* ── ROLE PILLS IN SCRIPT ── */
-    .role-evil {
-      display: inline-block;
-      background: rgba(130,20,20,0.1);
-      color: #7a1010;
-      border: 1px solid rgba(120,20,20,0.28);
-      padding: 0.1rem 0.55rem;
-      border-radius: 3px;
-      font-family: 'Cinzel', serif;
-      font-size: 0.88em;
-      font-weight: 600;
-      margin: 0 0.1rem;
-    }
-    .role-good {
-      display: inline-block;
-      background: rgba(20,60,120,0.1);
-      color: #153e7a;
-      border: 1px solid rgba(20,60,120,0.24);
-      padding: 0.1rem 0.55rem;
-      border-radius: 3px;
-      font-family: 'Cinzel', serif;
-      font-size: 0.88em;
-      font-weight: 600;
-      margin: 0 0.1rem;
-    }
+    .pill { display: inline-block; padding: 0.05em 0.6em; border-radius: 999px; font-family: 'Cinzel', serif; font-size: 0.88em; font-weight: 600; white-space: nowrap; }
+    .pill-gold { color: var(--gold-hi); background: rgba(200,144,42,0.14); border: 1px solid var(--border-hi); }
+    .pill-good { color: var(--good-hi); background: rgba(74,158,218,0.12); border: 1px solid rgba(74,158,218,0.35); }
+    .pill-evil { color: var(--evil-hi); background: rgba(217,64,64,0.12); border: 1px solid rgba(217,64,64,0.35); }
 
-    /* ── ANIMATIONS ── */
-    @keyframes parchmentReveal {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* Full-screen reveal */
+    .reveal { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--bg); }
+    .reveal-top { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; }
+    .reveal-close { background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; padding: 0.25rem 0.5rem; }
+    .reveal-close:hover { color: var(--parchment); }
+    .reveal-body {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 1.5rem; text-align: center;
     }
-    #firstNightSection:not(.hidden) { animation: parchmentReveal 0.38s ease-out; }
+    .reveal-body > * { max-width: 100%; }
+    .reveal-foot { padding: 0.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+    .big-name { font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.6rem); color: var(--gold-hi); text-shadow: 0 0 40px rgba(200,140,40,0.35); overflow-wrap: anywhere; line-height: 1.15; }
+    .crest {
+      width: 7rem; height: 7rem; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+      font-family: 'Cinzel', serif; font-weight: 700; font-size: 3rem;
+    }
+    .crest.good { color: var(--good-hi); background: radial-gradient(circle at 50% 30%, rgba(74,158,218,0.35), rgba(26,82,118,0.15)); border: 3px solid rgba(74,158,218,0.6); }
+    .crest.evil { color: var(--evil-hi); background: radial-gradient(circle at 50% 30%, rgba(217,64,64,0.35), rgba(154,28,28,0.15)); border: 3px solid rgba(217,64,64,0.6); }
+    .know-box { margin: 1.5rem auto 0; width: 100%; max-width: 32rem; padding: 1.1rem 1.25rem; border-radius: 3px; background: var(--raised); border: 1px solid var(--border); }
+    .know-box.good { background: rgba(74,158,218,0.07); border-color: rgba(74,158,218,0.3); }
+    .know-box.evil { background: rgba(217,64,64,0.07); border-color: rgba(217,64,64,0.3); }
+    .know-title { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    .know-box.good .know-title { color: var(--good-hi); }
+    .know-box.evil .know-title { color: var(--evil-hi); }
+    .name-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; list-style: none; }
+    .name-chips li { padding: 0.45rem 1rem; font-size: 1.3rem; font-weight: 600; color: var(--parchment); background: var(--bg); border: 1px solid var(--border-hi); border-radius: 2px; }
+    .name-chips li small { display: block; font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--evil-hi); font-weight: 400; }
+    .know-note { margin-top: 0.75rem; font-size: 0.95rem; color: var(--text-dim); }
+    .all-roles { width: 100%; max-width: 32rem; margin: 1rem auto 0; list-style: none; text-align: left; }
+    .all-roles li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.25rem; border-bottom: 1px solid var(--border); font-size: 1.15rem; }
+
+    @media (max-width: 480px) {
+      .panel { padding-left: 1.1rem !important; padding-right: 1.1rem !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
 
     /* ── UTILITY ── */
     .hidden { display: none !important; }
@@ -398,8 +431,8 @@
         </div>
 
         <div class="inner-card">
-          <p class="label-sm" style="margin-bottom: 0.35rem;">Optional Script Modifiers</p>
-          <p style="font-size: 0.95rem; color: var(--text-dim); font-style: italic; margin-bottom: 1rem; line-height: 1.5;">Roles that don't alter the Reveal Stage script are handled automatically.</p>
+          <p class="label-sm" style="margin-bottom: 0.35rem;">Optional Roles</p>
+          <p style="font-size: 0.95rem; color: var(--text-dim); font-style: italic; margin-bottom: 1rem; line-height: 1.5;">Ticked roles replace a Loyal Servant or Minion in the deck.</p>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2px;" id="optionalRolesList">
 
@@ -522,24 +555,51 @@
 
       <div id="synergyWarnings" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.5rem;"></div>
 
-      <div style="display: flex; justify-content: center; margin-top: 1.75rem;">
-        <button id="generateFirstNightBtn" type="button" class="gen-btn">
-          ⚔&ensp;Generate Script&ensp;⚔
-        </button>
+    </section>
+
+    <!-- Pass the phone -->
+    <section id="dealSection" class="panel" style="padding: 1.75rem 2rem 2rem; margin-bottom: 4rem; scroll-margin-top: 1.5rem;" aria-labelledby="dealHeading">
+      <div class="deal-head">
+        <h2 id="dealHeading" class="display" style="font-size: 1.05rem; color: var(--gold-hi);">Pass the Phone</h2>
+        <button id="clearNamesBtn" type="button" class="text-btn">Clear names</button>
+      </div>
+      <p class="deal-intro">Type everyone's name in seating order and deal. Then pass the phone round: each person taps their own name to see their role and what they know. No Reveal Stage needed.</p>
+
+      <div id="nameInputs" class="name-grid"></div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.4rem;">
+        <button id="dealBtn" type="button" class="gen-btn">⚔&ensp;Deal Roles&ensp;⚔</button>
+        <span id="dealMsg" style="font-size: 0.95rem;" aria-live="polite"></span>
+      </div>
+
+      <div id="dealArea" class="hidden">
+        <div class="orn-divider" style="margin: 1.75rem 0 1.25rem;"><span>✦</span></div>
+        <div class="deal-head">
+          <p id="seenCount" class="display" style="font-size: 0.8rem; color: var(--gold-hi);"></p>
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <button id="redealBtn" type="button" class="text-btn">Re-deal</button>
+            <button id="revealAllBtn" type="button" class="text-btn">Show all roles</button>
+            <button id="endDealBtn" type="button" class="text-btn">Clear deal</button>
+          </div>
+        </div>
+        <p id="leaderLine" class="leader-line"></p>
+        <div id="playerCards" class="player-grid"></div>
+        <div id="allSeen" class="inner-card hidden" style="margin-top: 1.25rem; text-align: center; border-color: var(--border-hi);"></div>
       </div>
     </section>
 
-    <section id="firstNightSection" class="hidden scroll-mt-6" style="padding: 2.25rem 2.5rem 2.75rem; margin-bottom: 4rem;">
-      <div style="text-align: center; margin-bottom: 1.75rem;">
-        <div class="orn-divider-ink" style="margin-bottom: 1rem;"><span>✦</span></div>
-        <h2 style="font-size: 1.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); font-family: 'Cinzel', serif; margin-bottom: 0.2rem;">The Reveal Stage</h2>
-        <p style="font-family: 'Crimson Text', serif; font-style: italic; font-size: 1rem; color: var(--ink-dim); margin-bottom: 1rem;">Read aloud with eyes closed</p>
-        <div class="orn-divider-ink"><span>✦</span></div>
-      </div>
+  </div>
 
-      <ol id="firstNightList" style="list-style-type: decimal; padding-left: 2.25rem; display: flex; flex-direction: column;"></ol>
-    </section>
-
+  <!-- Role reveal overlay (pass the phone) -->
+  <div id="reveal" class="reveal hidden" role="dialog" aria-modal="true" aria-labelledby="revealTitle">
+    <div class="reveal-top">
+      <span id="revealTitle" class="label-sm" style="color: var(--gold); font-size: 0.75rem;"></span>
+      <button id="closeReveal" type="button" class="reveal-close" aria-label="Close">✕</button>
+    </div>
+    <div id="revealBody" class="reveal-body"></div>
+    <div class="reveal-foot">
+      <button id="revealBtn" type="button" class="gen-btn" style="width: 100%; max-width: 36rem; letter-spacing: 0.1em;"></button>
+    </div>
   </div>
 
   <script>
@@ -558,23 +618,32 @@
       "5":  { good: {"Loyal Servant": 3},                              evil: {"Morgan le Fey": 1, "Scion": 1} },
       "6":  { good: {"Loyal Servant": 3},                              evil: {"Minion": 1, "Morgan le Fey": 1, "Changeling": 1} },
       "7":  { good: {"Loyal Servant": 3, "Duke": 1},                   evil: {"Minion": 1, "Morgan le Fey": 1, "Changeling": 1} },
-      "8":  { good: {"Loyal Servant": 3, "Duke": 1},                   evil: {"Minion": 1, "Morgan le Fey": 1, "Scion": 1, "Changeling": 1} },
+      "8":  { good: {"Loyal Servant": 4, "Duke": 1},                   evil: {"Minion": 1, "Morgan le Fey": 1, "Changeling": 1} },
       "9":  { good: {"Loyal Servant": 4, "Duke": 1, "Archduke": 1},    evil: {"Minion": 1, "Morgan le Fey": 1, "Changeling": 1} },
       "10": { good: {"Loyal Servant": 4, "Duke": 1, "Archduke": 1},    evil: {"Minion": 2, "Morgan le Fey": 1, "Changeling": 1} }
     };
 
     // Director's Cut deck (from the DC back card)
-    // NOTE: for 4–5 players the deck shows 3 Good cards; one is removed randomly before deal.
+    // NOTE: for 4–5 players the Good pile is Loyal Servant, Cleric and Youth; one is removed
+    // at random, face down, before the deal (removeOneGood).
     // For 6–10 players, Youth or Troublemaker is added dynamically by updateDeckBuilder.
     const dcAllegiances = {
-      "4":  { good: {"Cleric": 1, "BLIND_POOL": 2}, evil: {"Morgan le Fey": 1, "Blind Hunter": 1} },
-      "5":  { good: {"Cleric": 1, "BLIND_POOL": 2}, evil: {"Minion": 1, "Morgan le Fey": 1, "Blind Hunter": 1} },
+      "4":  { good: {"Loyal Servant": 1, "Cleric": 1, "Youth": 1}, evil: {"Morgan le Fey": 1, "Blind Hunter": 1}, removeOneGood: true },
+      "5":  { good: {"Loyal Servant": 1, "Cleric": 1, "Youth": 1}, evil: {"Minion": 1, "Morgan le Fey": 1, "Blind Hunter": 1}, removeOneGood: true },
       "6":  { good: {"Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1}, evil: {"Minion": 1, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "7":  { good: {"Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1}, evil: {"Minion": 2, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "8":  { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1}, evil: {"Minion": 2, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "9":  { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1, "Archduke": 1}, evil: {"Minion": 3, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "10": { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1, "Archduke": 1}, evil: {"Minion": 3, "Morgan le Fey": 1, "Blind Hunter": 1} }
     };
+
+    // Total cards dealt from a deck object
+    function deckSize(deck) {
+      const sum = (o) => Object.values(o).reduce((a, b) => a + (b > 0 ? b : 0), 0);
+      return sum(deck.good) + sum(deck.evil) - (deck.removeOneGood ? 1 : 0);
+    }
+    let currentDeck = null;
+    let tickOrder = [];   // optional roles, in the order they were ticked
 
     // ── DOM REFS ────────────────────────────────────────────────────────────────
 
@@ -625,7 +694,7 @@
         }
 
         // Show Scion only at player counts where it's in the base deck
-        if ([4, 5, 8].includes(currentCountInt)) {
+        if ([4, 5].includes(currentCountInt)) {
           scionLabel.classList.remove('hidden');
         } else {
           scionLabel.classList.add('hidden');
@@ -643,6 +712,7 @@
         dcSetupForm.classList.remove('hidden');
         dcSetupForm.style.display = 'flex';
         balanceStatus.textContent = "Status: Director's Cut";
+        balanceStatus.style.color = 'var(--gold)';
 
         // Enable Good Role Selector only at 6+
         if (currentCountInt >= 6) {
@@ -665,115 +735,176 @@
         const deck = JSON.parse(JSON.stringify(dcAllegiances[currentCount]));
         if (parseInt(currentCount) >= 6) {
           const chosenGoodRole = document.querySelector('input[name="dcRole"]:checked').value;
+          delete deck.good["DYNAMIC_ROLE"];
           deck.good[chosenGoodRole] = 1;
         }
-        renderDeckList('good', deck.good, 'goodDeckList', 'goodCountDisplay');
+        renderDeckList('good', deck.good, 'goodDeckList', 'goodCountDisplay', deck.removeOneGood);
         renderDeckList('evil', deck.evil, 'evilDeckList', 'evilCountDisplay');
+        currentDeck = deck;
+        validateSynergies(deck, mode, currentCount);
         return;
       }
 
       // Standard mode
-      const deck = JSON.parse(JSON.stringify(baseAllegiances[currentCount]));
+      const countInt = parseInt(currentCount);
+      const optional = [...stdCheckboxes].filter(cb => cb.value !== "Scion" && cb.value !== "Changeling");
 
-      stdCheckboxes.forEach(cb => {
-        if (!cb.parentElement.classList.contains('hidden')) {
-          const roleName = cb.value;
-          const team     = cb.dataset.team;
+      // Fill roles in the order they were ticked, so the last one ticked is the one that goes over
+      tickOrder = tickOrder.filter(v => optional.some(cb => cb.value === v && cb.checked));
+      optional.forEach(cb => { if (cb.checked && !tickOrder.includes(cb.value)) tickOrder.push(cb.value); });
 
-          if (roleName === "Scion" && [4, 5, 8].includes(parseInt(currentCount))) {
-            if (!cb.checked) {
-              deck.evil["Scion"] = 0;
-              deck.evil["Minion"] = (deck.evil["Minion"] || 0) + 1;
-            }
-          } else if (roleName === "Changeling" && parseInt(currentCount) >= 6) {
-            if (!cb.checked) {
-              deck.evil["Changeling"] = 0;
-              deck.evil["Minion"] = (deck.evil["Minion"] || 0) + 1;
-            }
-          } else {
-            if (cb.checked) {
-              deck[team][roleName] = 1;
-              if (team === 'good' && deck.good["Loyal Servant"] > 0) deck.good["Loyal Servant"]--;
-              if (team === 'evil' && deck.evil["Minion"]         > 0) deck.evil["Minion"]--;
-            }
-          }
+      const { deck, overLimit } = buildStdDeck(countInt, tickOrder);
+      const current = stdWarnings(deck, countInt);
+
+      // Dim any role that unbalances the game or brings up a warning. It stays tickable.
+      // Unticked: dim if ticking it would add a warning.
+      // Ticked: dim if it is part of the cause of a warning on show.
+      optional.forEach(cb => {
+        const v = cb.value;
+        let reasons = [];
+        if (!cb.checked) {
+          const w = stdWarnings(buildStdDeck(countInt, [...tickOrder, v]).deck, countInt);
+          reasons = w.filter(x => !current.includes(x));
+        } else {
+          // A ticked role is dimmed when it is part of the cause of a warning on show
+          reasons = current.filter(x =>
+            (x.startsWith('Unbalanced:') && overLimit.has(v)) ||
+            (x.startsWith('The Cleric') && v === 'Cleric') ||
+            (x.startsWith('Heavy modifiers') && deck[cb.dataset.team][v] > 0));
         }
+        cb.disabled = false;
+        cb.parentElement.style.opacity = '';
+        cb.parentElement.style.pointerEvents = '';
+        cb.parentElement.classList.toggle('over-limit', reasons.length > 0);
+        cb.parentElement.title = reasons.length
+          ? (cb.checked ? 'Causing: ' : 'Would cause: ') + reasons.join(' ') + ' Still allowed, for chaos.'
+          : '';
       });
 
-      // Lock checkboxes if team limits are reached
-      if (mode === 'standard') {
-        const goodSlotsLeft = deck.good["Loyal Servant"] || 0;
-        const evilSlotsLeft = deck.evil["Minion"] || 0;
-        
-        stdCheckboxes.forEach(cb => {
-          const team = cb.dataset.team;
-          // We only lock the optional add-on roles, not the base-swap toggles
-          if (cb.value !== "Scion" && cb.value !== "Changeling") {
-            if (!cb.checked) {
-              if (team === 'good' && goodSlotsLeft <= 0) {
-                cb.disabled = true;
-                cb.parentElement.style.opacity = '0.4';
-                cb.parentElement.style.pointerEvents = 'none';
-              } else if (team === 'evil' && evilSlotsLeft <= 0) {
-                cb.disabled = true;
-                cb.parentElement.style.opacity = '0.4';
-                cb.parentElement.style.pointerEvents = 'none';
-              } else {
-                cb.disabled = false;
-                cb.parentElement.style.opacity = '1';
-                cb.parentElement.style.pointerEvents = 'auto';
-              }
-            }
-          }
-        });
-      }
+      balanceStatus.textContent = deck.chaos.length ? "Status: Chaos" : "Status: Standard";
+      balanceStatus.style.color = deck.chaos.length ? 'var(--evil-hi)' : 'var(--gold)';
 
       renderDeckList('good', deck.good, 'goodDeckList', 'goodCountDisplay');
       renderDeckList('evil', deck.evil, 'evilDeckList', 'evilCountDisplay');
-      
-      validateSynergies(deck, mode, currentCount);
+      currentDeck = deck;
+
+      renderWarnings(current);
+    }
+
+    // Builds the Standard deck for a player count and the optional roles ticked (in tick order).
+    function buildStdDeck(countInt, ticked) {
+      const deck = JSON.parse(JSON.stringify(baseAllegiances[countInt]));
+      deck.chaos = [];
+
+      // Base swaps first: unticking Scion / Changeling turns them into a Minion
+      if ([4, 5].includes(countInt) && !scionLabel.querySelector('input').checked) {
+        deck.evil["Scion"] = 0;
+        deck.evil["Minion"] = (deck.evil["Minion"] || 0) + 1;
+      }
+      if (countInt >= 6 && !changelingLabel.querySelector('input').checked) {
+        deck.evil["Changeling"] = 0;
+        deck.evil["Minion"] = (deck.evil["Minion"] || 0) + 1;
+      }
+
+      // Optional roles take a Loyal Servant / Minion slot on their own team. When none is
+      // left they still go in (for chaos): first replacing a Duke / Archduke, then taking
+      // a card from the other team. Morgan le Fey is never removed.
+      const FILLER = { good: "Loyal Servant", evil: "Minion" };
+      const SPARE  = { good: ["Archduke", "Duke"], evil: ["Changeling", "Scion"] };
+      const other  = (t) => t === 'good' ? 'evil' : 'good';
+      const takeFrom = (t, role) => {
+        if ((deck[t][role] || 0) > 0) { deck[t][role]--; return role; }
+        return null;
+      };
+      const overLimit = new Set();
+
+      ticked.forEach(roleName => {
+        const cb = [...stdCheckboxes].find(c => c.value === roleName);
+        const team = cb.dataset.team;
+
+        if (takeFrom(team, FILLER[team])) { deck[team][roleName] = 1; return; }
+        overLimit.add(roleName);
+
+        let replaced = null, fromTeam = team;
+        for (const r of SPARE[team]) if (!replaced) replaced = takeFrom(team, r);
+        if (!replaced) {
+          fromTeam = other(team);
+          replaced = takeFrom(fromTeam, FILLER[fromTeam]);
+          for (const r of SPARE[fromTeam]) if (!replaced) replaced = takeFrom(fromTeam, r);
+        }
+        if (!replaced) {
+          deck.chaos.push(`There's no card left for ${roleName} to replace, so it isn't in the deck.`);
+          return;
+        }
+        deck[team][roleName] = 1;
+        const nice = { "Loyal Servant": "a Loyal Servant", "Minion": "a Minion", "Duke": "the Duke", "Archduke": "the Archduke", "Changeling": "the Changeling", "Scion": "the Scion" }[replaced];
+        deck.chaos.push(fromTeam === team
+          ? `${roleName} replaces ${nice}.`
+          : `${roleName} replaces ${nice}, moving a player from ${fromTeam === 'good' ? 'Good' : 'Evil'} to ${team === 'good' ? 'Good' : 'Evil'}.`);
+      });
+
+      const sum = (o) => Object.values(o).reduce((x, y) => x + y, 0);
+      const baseGood = sum(baseAllegiances[countInt].good);
+      const goodNow = sum(deck.good);
+      if (goodNow !== baseGood) {
+        deck.chaos.push(`Teams are now ${goodNow} Good vs ${countInt - goodNow} Evil (normally ${baseGood} vs ${countInt - baseGood}).`);
+      }
+      return { deck, overLimit };
+    }
+
+    // Warnings for a Standard deck
+    function stdWarnings(deck, count) {
+      const warnings = [];
+      const hasCleric = deck.good["Cleric"] > 0;
+      const hasBlindHunter = deck.evil["Blind Hunter"] > 0;
+      const hasMutineer = deck.evil["Mutineer"] > 0;
+
+      // Synergy Check 1: Cleric effectiveness
+      if (hasCleric && !hasBlindHunter && !hasMutineer) {
+        warnings.push("The Cleric is most effective when Evil doesn't have perfect information. Consider adding the Blind Hunter or Mutineer.");
+      }
+
+      // Chaos: roles past the normal team sizes
+      deck.chaos.forEach(t => warnings.push(`Unbalanced: ${t}`));
+
+      // Synergy Check 2: Overcomplication Trap
+      const totalOptional = (deck.good["Cleric"]||0) + (deck.good["Arthur"]||0) + (deck.good["Troublemaker"]||0) + (deck.evil["Blind Hunter"]||0) + (deck.evil["Mutineer"]||0);
+      if (totalOptional >= 3) {
+        warnings.push("Heavy modifiers detected. Running 3+ optional roles simultaneously can easily break game balance for newer groups.");
+      }
+
+      // The deck must hold exactly one card per player, or roles can't be dealt
+      const dealt = deckSize(deck);
+      if (dealt !== count) {
+        warnings.unshift(`This deck deals ${dealt} cards but there are ${count} players, so roles can't be dealt. Check the role counts for this player count.`);
+      }
+      return warnings;
     }
 
     function validateSynergies(deck, mode, count) {
-      const warningsContainer = document.getElementById('synergyWarnings');
-      let warnings = [];
-
-      if (mode === 'standard') {
-        const hasCleric = deck.good["Cleric"] > 0;
-        const hasBlindHunter = deck.evil["Blind Hunter"] > 0;
-        const hasMutineer = deck.evil["Mutineer"] > 0;
-        
-        // Synergy Check 1: Cleric effectiveness
-        if (hasCleric && !hasBlindHunter && !hasMutineer) {
-          warnings.push("The Cleric is most effective when Evil doesn't have perfect information. Consider adding the Blind Hunter or Mutineer.");
-        }
-        
-        // Synergy Check 2: Overcomplication Trap
-        const totalOptional = (deck.good["Cleric"]||0) + (deck.good["Arthur"]||0) + (deck.good["Troublemaker"]||0) + (deck.evil["Blind Hunter"]||0) + (deck.evil["Mutineer"]||0);
-        if (totalOptional >= 3) {
-           warnings.push("Heavy modifiers detected. Running 3+ optional roles simultaneously can easily break game balance for newer groups.");
-        }
-      } else if (mode === 'directors') {
-        // Synergy Check 3: 4-Player DC Warning
-        if (parseInt(count) === 4) {
-           warnings.push("Director's Cut at 4 players is highly volatile. Ensure the Good team understands the Blind Pool mechanic.");
-        }
+      // Director's Cut only; Standard warnings come from stdWarnings
+      const warnings = [];
+      if (parseInt(count) === 4) {
+        warnings.push("Director's Cut at 4 players is highly volatile. Ensure the Good team understands the Blind Pool mechanic.");
       }
-
-      // Render the warnings
-      if (warnings.length > 0) {
-        warningsContainer.innerHTML = warnings.map(w => 
-          `<div style="background: rgba(154, 28, 28, 0.1); border: 1px solid var(--evil-hi); color: var(--text); padding: 0.75rem 1rem; border-radius: 2px; font-size: 0.85rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-            <span style="color: var(--evil-hi); font-size: 1rem; line-height: 1;">⚠️</span> 
-            <span style="line-height: 1.4;">${w}</span>
-          </div>`
-        ).join('');
-      } else {
-        warningsContainer.innerHTML = ''; // Clear warnings if synergies are fine
+      const dealt = deckSize(deck);
+      if (dealt !== parseInt(count)) {
+        warnings.unshift(`This deck deals ${dealt} cards but there are ${count} players, so roles can't be dealt. Check the role counts for this player count.`);
       }
+      renderWarnings(warnings);
     }
 
-    function renderDeckList(team, deckObj, listId, countId) {
+    function renderWarnings(warnings) {
+      const warningsContainer = document.getElementById('synergyWarnings');
+      warningsContainer.innerHTML = warnings.map(w =>
+        `<div style="background: rgba(154, 28, 28, 0.1); border: 1px solid var(--evil-hi); color: var(--text); padding: 0.75rem 1rem; border-radius: 2px; font-size: 0.85rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+          <span style="color: var(--evil-hi); font-size: 1rem; line-height: 1;">⚠️</span>
+          <span style="line-height: 1.4;">${w}</span>
+        </div>`
+      ).join('');
+    }
+
+    function renderDeckList(team, deckObj, listId, countId, removeOne) {
       const listEl   = document.getElementById(listId);
       const colorVar = team === 'good' ? 'var(--good-hi)' : 'var(--evil-hi)';
       let total = 0, html = '';
@@ -783,136 +914,368 @@
           html += `<li class="deck-item"><span>${role}</span><span class="deck-qty" style="color:${colorVar}">×${qty}</span></li>`;
         }
       }
+      if (removeOne) {
+        total -= 1;
+        html += `<li class="deck-item" style="color: var(--text-dim); font-style: italic;"><span>One removed at random</span><span class="deck-qty">−1</span></li>`;
+      }
       listEl.innerHTML = html;
       document.getElementById(countId).textContent = total;
     }
 
-    // ── SCRIPT GENERATOR ────────────────────────────────────────────────────────
+    // ── PASS THE PHONE: NAMES, DEALING, REVEAL ──────────────────────────────────
 
-    document.getElementById('generateFirstNightBtn').addEventListener('click', () => {
-      const section  = document.getElementById('firstNightSection');
-      const list     = document.getElementById('firstNightList');
-      const mode     = document.querySelector('input[name="gameMode"]:checked').value;
-      const count    = document.querySelector(
-        mode === 'standard' ? 'input[name="stdPlayerCount"]:checked' : 'input[name="dcPlayerCount"]:checked'
-      ).value;
-      const countInt = parseInt(count);
+    const NAMES_KEY = 'questPlayerNames';
+    const DEAL_KEY  = 'questDeal';
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+      del(k) { try { localStorage.removeItem(k); } catch {} },
+    };
+    const qs  = (sel) => document.querySelector(sel);
+    const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-      // ── Determine which optional roles are active ──
-      const hasScion      = mode === 'standard'
-                            && !scionLabel.classList.contains('hidden')
-                            && scionLabel.querySelector('input').checked;
-      const hasChangeling = mode === 'standard'
-                            && countInt >= 6
-                            && !changelingLabel.classList.contains('hidden')
-                            && changelingLabel.querySelector('input').checked;
-      const hasArthur     = mode === 'standard'
-                            && document.querySelector('input[name="stdRole"][value="Arthur"]').checked;
-      const hasCleric     = mode === 'standard'
-                            && document.querySelector('input[name="stdRole"][value="Cleric"]').checked;
-      const hasBH         = mode === 'standard'
-                            && document.querySelector('input[name="stdRole"][value="Blind Hunter"]').checked;
-      const hasMutineer   = mode === 'standard'
-                            && document.querySelector('input[name="stdRole"][value="Mutineer"]').checked;
+    // Deck keys -> what the player sees (rulebook pp. 9–11)
+    const ROLE_INFO = {
+      "Loyal Servant": { team: 'good', name: 'Loyal Servant of Arthur', text: 'You have no special power. Always play Success.' },
+      "Duke":          { team: 'good', name: 'Duke', text: "During Good's Last Chance, after roles are revealed, you may drop one hand of any player." },
+      "Archduke":      { team: 'good', name: 'Archduke', text: "During Good's Last Chance, after the Minions of Mordred drop their hands, you may switch one hand of any player." },
+      "Cleric":        { team: 'good', name: 'Cleric', text: 'You know whether the first Leader is Good or Evil.' },
+      "Arthur":        { team: 'good', name: 'Arthur', text: 'You know Morgan le Fey. If the Blind Hunter names you first in the Hunt, Evil wins.' },
+      "Troublemaker":  { team: 'good', name: 'Troublemaker', text: 'If the Cleric or an Amulet checks your loyalty, you must lie and show Evil.' },
+      "Youth":         { team: 'good', name: 'Youth', text: 'If the Magic token is placed on you, you must play a Fail.' },
+      "Minion":        { team: 'evil', name: 'Minion of Mordred', text: 'Play Success or Fail as you choose, unless the Magic token is on you.' },
+      "Morgan le Fey": { team: 'evil', name: 'Morgan le Fey', text: 'You may secretly ignore the Magic token and play Fail or Success as you choose.' },
+      "Scion":         { team: 'evil', name: 'Scion', text: "You don't know the other Minions of Mordred, but Morgan le Fey knows you." },
+      "Changeling":    { team: 'evil', name: 'Changeling', text: "You don't know the other Minions of Mordred, and they don't know you." },
+      "Blind Hunter":  { team: 'evil', name: 'Blind Hunter', text: "You don't know the other Minions of Mordred. In the Final Quest you may start the Hunt: name two Good players by their role (the Cleric must be one, if in play). Both right and Evil wins; otherwise Good wins." },
+      "Mutineer":      { team: 'evil', name: 'Mutineer', text: "You don't know the other Minions of Mordred. In Good's Last Chance you may keep your hands up; if you're pointing at two Good players you join Good." },
+    };
+    const roleName = (key) => ROLE_INFO[key] ? ROLE_INFO[key].name : key;
 
-      let s = `<li>Everyone close your eyes.</li>`;
+    let names = [];
+    try { const n = JSON.parse(store.get(NAMES_KEY)); if (Array.isArray(n)) names = n.map(String); } catch {}
+    let deal = null;
+    try { deal = JSON.parse(store.get(DEAL_KEY)); } catch {}
+    if (!deal || !Array.isArray(deal.players)) deal = null;
 
-      // ── STANDARD MODE ──────────────────────────────────────────────────────
+    const saveNames = () => store.set(NAMES_KEY, JSON.stringify(names));
+    const saveDeal  = () => deal ? store.set(DEAL_KEY, JSON.stringify(deal)) : store.del(DEAL_KEY);
 
-      if (mode === 'standard') {
+    const getMode  = () => document.querySelector('input[name="gameMode"]:checked').value;
+    const getCount = () => parseInt(document.querySelector(
+      getMode() === 'standard' ? 'input[name="stdPlayerCount"]:checked' : 'input[name="dcPlayerCount"]:checked').value);
+    const setupSignature = () => `${getMode()}|${getCount()}|${JSON.stringify(currentDeck)}`;
 
-        // Evil reveal — priority: Blind Hunter > Mutineer > standard 6+ > 4-5
-        if (hasBH) {
-          // Blind Hunter reveal (p.10): BH extends thumb so Minions may know them,
-          // then Minions (not BH) open to see each other and BH's identity.
-          s += `<li><span class="role-evil">Blind Hunter</span>, extend your thumb so the Minions of Mordred may know of you.</li>`;
-          s += `<li>Minions of Mordred — not <span class="role-evil">Blind Hunter</span> — open your eyes and look around so that you know all agents of Evil.</li>`;
-          s += `<li>Minions of Mordred, close your eyes.</li>`;
-          s += `<li><span class="role-evil">Blind Hunter</span>, re-form your hand into a fist.</li>`;
+    function randInt(n) {
+      if (window.crypto && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+      return Math.floor(Math.random() * n);
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
 
-        } else if (hasMutineer) {
-          // Mutineer reveal (p.11): Mutineer extends thumb so Minions know them,
-          // then Minions (not Mutineer) open. Mutineer is isolated from the group.
-          s += `<li><span class="role-evil">Mutineer</span>, extend your thumb so the Minions of Mordred may know of you.</li>`;
-          s += `<li>Minions of Mordred — not <span class="role-evil">Mutineer</span> — open your eyes and look around so that you know all agents of Evil.</li>`;
-          s += `<li>Minions of Mordred, close your eyes.</li>`;
-          s += `<li><span class="role-evil">Mutineer</span>, re-form your hand into a fist.</li>`;
+    function renderNameInputs() {
+      const n = getCount();
+      qs('#nameInputs').innerHTML = Array.from({ length: n }, (_, i) => `
+        <label class="name-row">
+          <span class="name-num">${i + 1}</span>
+          <input type="text" class="name-input" data-i="${i}" value="${esc(names[i] || '')}" placeholder="Player ${i + 1}"
+            maxlength="20" autocomplete="off" autocapitalize="words" aria-label="Player ${i + 1} name">
+        </label>`).join('');
+    }
 
-        } else if (countInt >= 6) {
-          // Standard 6+ reveal. Changeling does NOT open — they don't know other Minions.
-          if (hasChangeling) {
-            s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span> — not <span class="role-evil">Changeling</span> — open your eyes and look around so that you may know of each other.</li>`;
-          } else {
-            s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span>, open your eyes and look around so that you may know of each other.</li>`;
-          }
-          s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span>, close your eyes.</li>`;
-
-        } else {
-          // Standard 4–5 player reveal
-          if (hasScion) {
-            s += `<li><span class="role-evil">Scion</span>, extend your thumb so that <span class="role-evil">Morgan le Fay</span> may know of you.</li>`;
-            s += `<li><span class="role-evil">Morgan le Fay</span>, open your eyes and look around so that you know your <span class="role-evil">Scion</span>.</li>`;
-            s += `<li><span class="role-evil">Scion</span>, re-form your hand into a fist.</li>`;
-            s += `<li><span class="role-evil">Morgan le Fay</span>, close your eyes.</li>`;
-          } else {
-            s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span>, open your eyes and look around.</li>`;
-            s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span>, close your eyes.</li>`;
-          }
-        }
-
-        // Arthur reveal (p.11): Morgan signals Arthur so Arthur knows who Morgan is.
-        if (hasArthur) {
-          s += `<li><span class="role-evil">Morgan le Fay</span>, extend your thumb so <span class="role-good">Arthur</span> may know of you.</li>`;
-          s += `<li><span class="role-good">Arthur</span>, open your eyes and look around so that you know <span class="role-evil">Morgan le Fay</span>.</li>`;
-          s += `<li><span class="role-good">Arthur</span>, close your eyes.</li>`;
-          s += `<li><span class="role-evil">Morgan le Fay</span>, re-form your hand into a fist.</li>`;
-        }
-
-        // Cleric reveal (p.10): Cleric learns whether the first Leader is Good or Evil.
-        if (hasCleric) {
-          s += `<li>Leader, extend your thumb if you are Evil.</li>`;
-          s += `<li><span class="role-good">Cleric</span>, open your eyes.</li>`;
-          s += `<li><span class="role-good">Cleric</span>, close your eyes.</li>`;
-          s += `<li>Leader, re-form your hand into a fist.</li>`;
-        }
-
-      // ── DIRECTOR'S CUT MODE ────────────────────────────────────────────────
-
-      } else {
-
-        if (countInt <= 5) {
-          // DC 4–5: Blind Hunter DOES raise their thumb (DC rules, p.8)
-          s += `<li><span class="role-evil">Blind Hunter</span>, extend your thumb so the Minions of Mordred may know of you.</li>`;
-          s += `<li>Minions of Mordred — not <span class="role-evil">Blind Hunter</span> — open your eyes and look around so that you know all agents of Evil.</li>`;
-          s += `<li>Minions of Mordred, close your eyes.</li>`;
-          s += `<li><span class="role-evil">Blind Hunter</span>, re-form your hand into a fist.</li>`;
-        } else {
-          // DC 6+: Blind Hunter does NOT raise their thumb; Evil does not know them (DC rules, p.8)
-          s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span>, open your eyes and look around so that you may know of each other.</li>`;
-          s += `<li>Minions of Mordred and <span class="role-evil">Morgan le Fay</span>, close your eyes.</li>`;
-        }
-
-        // DC always includes Cleric
-        s += `<li>Leader, extend your thumb if you are Evil.</li>`;
-        s += `<li><span class="role-good">Cleric</span>, open your eyes.</li>`;
-        s += `<li><span class="role-good">Cleric</span>, close your eyes.</li>`;
-        s += `<li>Leader, re-form your hand into a fist.</li>`;
+    // Turn the current deck into one card per player (plus any set-aside card)
+    function buildRoleBag() {
+      const bag = (obj) => Object.entries(obj).flatMap(([role, qty]) => Array(Math.max(0, qty)).fill(role));
+      let good = bag(currentDeck.good);
+      const evil = bag(currentDeck.evil);
+      let setAside = [];
+      if (currentDeck.removeOneGood) {
+        good = shuffle(good);
+        setAside = [good.pop()];
       }
+      return { roles: [...good, ...evil], setAside };
+    }
 
-      s += `<li>Everyone open your eyes.</li>`;
-      list.innerHTML = s;
+    function dealProblem() {
+      const n = getCount();
+      const list = Array.from({ length: n }, (_, i) => (names[i] || '').trim());
+      if (list.some(x => !x)) return 'Type a name for every player first.';
+      const lower = list.map(x => x.toLowerCase());
+      if (new Set(lower).size !== lower.length) return 'Two players have the same name. Make them different.';
+      if (!currentDeck || deckSize(currentDeck) !== n) return 'Fix the deck above first: it doesn’t match the player count.';
+      return '';
+    }
 
-      section.classList.remove('hidden');
-      section.scrollIntoView({ behavior: 'smooth' });
-    });
+    function doDeal() {
+      const problem = dealProblem();
+      if (problem) { qs('#dealMsg').innerHTML = `<span style="color: var(--evil-hi);">${problem}</span>`; return; }
+      const n = getCount();
+      const { roles, setAside } = buildRoleBag();
+      const shuffled = shuffle(roles);
+      deal = {
+        sig: setupSignature(),
+        mode: getMode(),
+        players: Array.from({ length: n }, (_, i) => ({
+          name: names[i].trim(), role: shuffled[i], team: ROLE_INFO[shuffled[i]].team,
+        })),
+        setAside,
+        seen: [],
+        leader: randInt(n),
+      };
+      saveDeal();
+      renderDeal();
+      qs('#dealArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderDeal() {
+      const area = qs('#dealArea');
+      const msg  = qs('#dealMsg');
+      if (!deal) { area.classList.add('hidden'); msg.textContent = ''; return; }
+      area.classList.remove('hidden');
+      msg.innerHTML = deal.sig !== setupSignature()
+        ? `<span style="color: var(--gold-hi);">⚠️ The players or roles changed since you dealt. Re-deal to use the new setup.</span>`
+        : '';
+
+      const seen = new Set(deal.seen);
+      qs('#seenCount').textContent = `${seen.size} of ${deal.players.length} have looked`;
+      qs('#leaderLine').innerHTML = `First Leader: <span class="pill pill-gold">${esc(deal.players[deal.leader].name)}</span>
+        <span style="color: var(--text-dim); font-size: 0.9rem;">takes the Leader token and a Veteran token.</span>`;
+      qs('#playerCards').innerHTML = deal.players.map((p, i) => {
+        const done = seen.has(i);
+        return `
+        <button type="button" data-i="${i}" class="player-card${done ? ' done' : ''}">
+          <span class="mark" aria-hidden="true">${done ? '✓' : '?'}</span>
+          <span class="pname">${esc(p.name)}</span>
+          <span class="hint">${done ? 'Seen · tap to look again' : 'Tap to see your role'}</span>
+        </button>`;
+      }).join('');
+
+      const all = qs('#allSeen');
+      if (seen.size === deal.players.length) {
+        all.classList.remove('hidden');
+        all.innerHTML = `<p class="display" style="color: var(--gold-hi); font-size: 0.95rem;">Everyone knows their role</p>
+          <p style="margin-top: 0.4rem;"><span class="pill pill-gold">${esc(deal.players[deal.leader].name)}</span> leads the first Quest.</p>`;
+      } else {
+        all.classList.add('hidden');
+      }
+    }
+
+    const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+    const chips = (arr) => arr.length
+      ? `<ul class="name-chips">${arr.map(x => `<li>${esc(x.name)}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}</li>`).join('')}</ul>`
+      : `<p class="know-note" style="font-style: italic;">Nobody.</p>`;
+    const box = (title, body, tone) => `
+      <div class="know-box ${tone || ''}">
+        <p class="know-title">${title}</p>
+        ${body}
+      </div>`;
+
+    // What a player learns in the Reveal Stage (rulebook pp. 4, 10–11).
+    function knowledgeHtml(i) {
+      const me     = deal.players[i];
+      const others = deal.players.filter((_, k) => k !== i);
+      const has    = (role) => deal.players.some(p => p.role === role);
+      const dc     = deal.mode === 'directors';
+      const n      = deal.players.length;
+      // Director's Cut with 6+: the Blind Hunter doesn't raise a thumb, so Evil doesn't know them.
+      const hunterHidden = dc && n >= 6;
+
+      // Minions and Morgan open their eyes and see the rest of Evil.
+      if (me.role === 'Minion' || me.role === 'Morgan le Fey') {
+        const isMorgan = me.role === 'Morgan le Fey';
+        const visible = others.filter(p => {
+          if (p.team !== 'evil') return false;
+          if (p.role === 'Changeling') return false;
+          if (p.role === 'Scion') return isMorgan;
+          if (p.role === 'Blind Hunter') return !hunterHidden;
+          return true;
+        }).map(p => ({
+          name: p.name,
+          // Thumb-raisers are known by role; the rest open their eyes together.
+          tag: ['Scion', 'Blind Hunter', 'Mutineer'].includes(p.role) ? roleName(p.role) : '',
+        })).sort(byName);
+        const notes = [];
+        if (has('Changeling')) notes.push('The Changeling is also Evil, but hidden from you.');
+        if (has('Blind Hunter') && hunterHidden) notes.push('The Blind Hunter is also Evil, but hidden from you.');
+        if (has('Scion') && !isMorgan) notes.push('The Scion is also Evil, but hidden from you.');
+        return box('Your fellow agents of Evil', chips(visible) + notes.map(t => `<p class="know-note">${t}</p>`).join(''), 'evil');
+      }
+      if (me.role === 'Scion')
+        return box('You play alone', `<p class="know-note" style="color: var(--text);">Morgan le Fey knows you are the Scion. You don't know who she is.</p>`, 'evil');
+      if (me.role === 'Changeling')
+        return box('You play alone', `<p class="know-note" style="color: var(--text);">You don't know the other agents of Evil, and they don't know you.</p>`, 'evil');
+      if (me.role === 'Blind Hunter')
+        return box('You play alone', `<p class="know-note" style="color: var(--text);">${hunterHidden
+          ? "You don't know the other agents of Evil, and they don't know you."
+          : "The Minions of Mordred know you are the Blind Hunter, but you don't know who they are."}</p>`, 'evil');
+      if (me.role === 'Mutineer')
+        return box('You play alone', `<p class="know-note" style="color: var(--text);">The Minions of Mordred know you are the Mutineer, but you don't know who they are.</p>`, 'evil');
+
+      if (me.role === 'Arthur') {
+        const morgan = others.filter(p => p.role === 'Morgan le Fey').map(p => ({ name: p.name }));
+        return box('This player is Morgan le Fey', chips(morgan), 'evil');
+      }
+      if (me.role === 'Cleric') {
+        const leader = deal.players[deal.leader];
+        if (deal.leader === i)
+          return box('The first Leader', `<p class="know-note" style="color: var(--text);">You are the first Leader, so you learn nothing new.</p>`, 'good');
+        // The Troublemaker must lie and show Evil when checked.
+        const showsEvil = leader.team === 'evil' || leader.role === 'Troublemaker';
+        return box('The first Leader is', chips([{ name: leader.name }]) +
+          `<p style="margin-top: 0.75rem;"><span class="pill ${showsEvil ? 'pill-evil' : 'pill-good'}" style="font-size: 1.1rem;">${showsEvil ? 'Evil' : 'Good'}</span></p>`,
+          showsEvil ? 'evil' : 'good');
+      }
+      return box('What you know', `<p class="know-note" style="color: var(--text);">Nothing yet. Trust carefully.</p>`, '');
+    }
+
+    const reveal = {
+      i: -1, stage: '',
+      el: () => qs('#reveal'),
+      openBase() {
+        this.el().classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      },
+      open(i) {
+        this.i = i;
+        this.openBase();
+        this.ask();
+      },
+      ask() {
+        const p = deal.players[this.i];
+        const again = deal.seen.includes(this.i);
+        this.stage = 'ask';
+        qs('#revealTitle').textContent = 'Pass the phone';
+        qs('#revealBody').innerHTML = `
+          <p style="font-size: 1.2rem; color: var(--text-dim);">Hand the phone to</p>
+          <p class="big-name" style="margin-top: 0.5rem;">${esc(p.name)}</p>
+          <p style="margin-top: 1.5rem; color: var(--text-dim); max-width: 22rem;">Only ${esc(p.name)} should look at the screen.</p>
+          ${again ? `<p style="margin-top: 0.75rem; font-size: 0.95rem; color: var(--gold);">You've already looked once.</p>` : ''}`;
+        qs('#revealBtn').textContent = `I'm ${p.name} — show me`;
+        qs('#revealBtn').focus();
+      },
+      show() {
+        const p = deal.players[this.i];
+        const info = ROLE_INFO[p.role];
+        const evil = p.team === 'evil';
+        this.stage = 'show';
+        qs('#revealTitle').textContent = p.name;
+        qs('#revealBody').innerHTML = `
+          <div style="padding: 1.5rem 0; width: 100%;">
+            <span class="crest ${evil ? 'evil' : 'good'}" aria-hidden="true">${esc(info.name[0])}</span>
+            <p class="label-sm" style="margin-top: 1.1rem; font-size: 0.72rem; color: ${evil ? 'var(--evil-hi)' : 'var(--good-hi)'};">${evil ? 'Minions of Mordred · Evil' : 'Loyal Servants of Arthur · Good'}</p>
+            <p style="margin-top: 0.3rem; font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(1.9rem, 8vw, 2.8rem); line-height: 1.15; color: ${evil ? 'var(--evil-hi)' : 'var(--good-hi)'};">${esc(info.name)}</p>
+            <p style="margin: 0.75rem auto 0; max-width: 30rem; font-size: 1.1rem; line-height: 1.5;">${info.text}</p>
+            ${knowledgeHtml(this.i)}
+            ${deal.leader === this.i ? `<p style="margin-top: 1.25rem;"><span class="pill pill-gold">You are the first Leader</span></p>` : ''}
+          </div>`;
+        qs('#revealBtn').textContent = 'Done — hide it and pass on';
+        qs('#revealBtn').focus();
+      },
+      showAll() {
+        this.i = -1;
+        this.stage = 'all';
+        this.openBase();
+        qs('#revealTitle').textContent = 'All roles';
+        const rows = deal.players.map(p => `
+          <li><span>${esc(p.name)}</span><span class="pill ${p.team === 'evil' ? 'pill-evil' : 'pill-good'}">${esc(roleName(p.role))}</span></li>`).join('');
+        const aside = deal.setAside && deal.setAside.length
+          ? `<p class="know-note" style="margin-top: 1rem;">Set aside face down: <span class="pill pill-good">${esc(deal.setAside.map(roleName).join(', '))}</span></p>` : '';
+        qs('#revealBody').innerHTML = `
+          <div style="padding: 1.5rem 0; width: 100%;">
+            <p class="display" style="color: var(--gold-hi); font-size: 1rem;">Game over</p>
+            <ul class="all-roles">${rows}</ul>
+            ${aside}
+          </div>`;
+        qs('#revealBtn').textContent = 'Close';
+        qs('#revealBtn').focus();
+      },
+      done() {
+        if (this.i >= 0 && !deal.seen.includes(this.i)) deal.seen.push(this.i);
+        saveDeal();
+        this.close();
+      },
+      close() {
+        qs('#revealBody').innerHTML = '';
+        this.el().classList.add('hidden');
+        document.body.style.overflow = '';
+        this.stage = ''; this.i = -1;
+        renderDeal();
+      },
+      next() {
+        if (this.stage === 'ask') this.show();
+        else if (this.stage === 'show') this.done();
+        else this.close();
+      },
+    };
+
+    function bindDeal() {
+      renderNameInputs();
+      renderDeal();
+
+      qs('#nameInputs').addEventListener('input', (e) => {
+        const i = Number(e.target.dataset.i);
+        if (Number.isInteger(i)) { names[i] = e.target.value; saveNames(); }
+      });
+      qs('#nameInputs').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const nextInput = qs(`#nameInputs input[data-i="${Number(e.target.dataset.i) + 1}"]`);
+        nextInput ? nextInput.focus() : qs('#dealBtn').focus();
+      });
+      qs('#clearNamesBtn').addEventListener('click', () => { names = []; saveNames(); renderNameInputs(); });
+
+      qs('#dealBtn').addEventListener('click', () => {
+        if (deal && deal.seen.length && !confirm('Deal again? Everyone will get a new role.')) return;
+        doDeal();
+      });
+      qs('#redealBtn').addEventListener('click', () => {
+        if (confirm('Deal again? Everyone will get a new role.')) doDeal();
+      });
+      qs('#revealAllBtn').addEventListener('click', () => {
+        if (confirm('Show every player\'s role? Only do this once the game is over.')) reveal.showAll();
+      });
+      qs('#endDealBtn').addEventListener('click', () => {
+        if (confirm('Clear this deal? The roles will be forgotten.')) { deal = null; saveDeal(); renderDeal(); }
+      });
+      qs('#playerCards').addEventListener('click', (e) => {
+        const card = e.target.closest('.player-card');
+        if (card) reveal.open(Number(card.dataset.i));
+      });
+
+      qs('#revealBtn').addEventListener('click', () => reveal.next());
+      qs('#closeReveal').addEventListener('click', () => reveal.close());
+      document.addEventListener('keydown', (e) => {
+        if (qs('#reveal').classList.contains('hidden')) return;
+        if (e.key === 'Escape') { e.preventDefault(); reveal.close(); }
+      });
+      // If the phone is locked or the app is switched away, hide the role.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && (reveal.stage === 'show' || reveal.stage === 'all')) reveal.close();
+      });
+    }
 
     // ── EVENT LISTENERS ─────────────────────────────────────────────────────────
 
-    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
-      input.addEventListener('change', updateUI);
+    let shownCount = 0;
+    function refresh() {
+      updateUI();
+      if (shownCount && shownCount !== getCount()) renderNameInputs();
+      shownCount = getCount();
+      renderDeal();
+    }
+
+    document.querySelectorAll('#standardSetup input, #directorsSetup input, input[name="gameMode"]').forEach(input => {
+      input.addEventListener('change', refresh);
     });
 
-    document.addEventListener('DOMContentLoaded', updateUI);
+    document.addEventListener('DOMContentLoaded', () => {
+      updateUI();
+      shownCount = getCount();
+      bindDeal();
+    });
   </script>
 </body>
 </html>
