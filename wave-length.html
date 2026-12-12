@@ -44,9 +44,16 @@
     .icon-btn:disabled{opacity:.28;cursor:not-allowed}
     .team-name-input{background:transparent;border:none;border-bottom:1px dashed rgba(240,236,224,.25);color:inherit;font-family:'Cormorant Garamond',serif;font-size:1.1rem;min-width:0;font-weight:600;text-align:center;width:100%;outline:none;padding:2px 4px}
     .team-name-input:focus{border-bottom-color:var(--gold)}
-    .concept-input{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:7px;color:var(--cream);font-family:'Outfit',sans-serif;padding:10px 14px;text-align:center;outline:none;width:100%;font-size:.9rem;transition:border-color .2s}
-    .concept-input:focus{border-color:var(--gold)}
-    .concept-input::placeholder{color:rgba(240,236,224,.3)}
+    /* Concept card: yellow left half, white right half, like the physical cards */
+    .concept-card{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:300px;margin-left:auto;margin-right:auto;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+    .concept-half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 10px 8px;cursor:text;color:#3a2420}
+    .concept-left{background:#f2b90f}
+    .concept-right{background:#f6f4ef}
+    .concept-arrow{width:44px;height:10px;flex-shrink:0}
+    .concept-input{background:transparent;border:none;outline:none;resize:none;width:100%;color:#3a2420;font-family:'Outfit',sans-serif;font-weight:500;font-size:1rem;line-height:1.25;text-align:center;padding:1px 0;border-radius:6px;overflow:hidden;transition:box-shadow .15s}
+    .concept-input:focus{box-shadow:0 0 0 2px rgba(58,36,32,.35)}
+    .concept-input::placeholder{color:rgba(58,36,32,.45)}
+    @media(max-width:400px){.concept-input{font-size:.95rem}}
     .winner-banner{background:linear-gradient(135deg,var(--gold),#f5d070);color:#070c18;border-radius:12px;animation:pulseGold 2.2s ease-in-out infinite}
     @keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(232,184,75,.4)}50%{box-shadow:0 0 0 14px rgba(232,184,75,0)}}
     .catchup-alert{background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.3);border-radius:8px;animation:fadeUp .3s ease}
@@ -170,29 +177,33 @@
             <path id="wedge-4" fill="#4ecdc4" fill-opacity="1"/>
           </g>
 
-          <!-- 10 sections (1 = far left, 10 = far right), 18° each -->
+          <!-- 12 sections (1 = far left, 12 = far right), 15° each -->
           <g stroke="rgba(255,255,255,0.22)" stroke-width="1.2">
-            <line x1="122.0" y1="147.6" x2="17.3" y2="113.6"/>
-            <line x1="127.6" y1="136.5" x2="38.6" y2="71.8"/>
-            <line x1="136.5" y1="127.6" x2="71.8" y2="38.6"/>
-            <line x1="147.6" y1="122.0" x2="113.6" y2="17.3"/>
+            <line x1="121.4" y1="149.6" x2="15.1" y2="121.2"/>
+            <line x1="125.4" y1="140.0" x2="30.1" y2="85.0"/>
+            <line x1="131.7" y1="131.7" x2="53.9" y2="53.9"/>
+            <line x1="140.0" y1="125.4" x2="85.0" y2="30.1"/>
+            <line x1="149.6" y1="121.4" x2="121.2" y2="15.1"/>
             <line x1="160.0" y1="120.0" x2="160.0" y2="10.0"/>
-            <line x1="172.4" y1="122.0" x2="206.4" y2="17.3"/>
-            <line x1="183.5" y1="127.6" x2="248.2" y2="38.6"/>
-            <line x1="192.4" y1="136.5" x2="281.4" y2="71.8"/>
-            <line x1="198.0" y1="147.6" x2="302.7" y2="113.6"/>
+            <line x1="170.4" y1="121.4" x2="198.8" y2="15.1"/>
+            <line x1="180.0" y1="125.4" x2="235.0" y2="30.1"/>
+            <line x1="188.3" y1="131.7" x2="266.1" y2="53.9"/>
+            <line x1="194.6" y1="140.0" x2="289.9" y2="85.0"/>
+            <line x1="198.6" y1="149.6" x2="304.9" y2="121.2"/>
           </g>
           <g id="dial-numbers" font-family="Outfit,sans-serif" font-size="13" font-weight="700" fill="rgba(240,236,224,0.9)" text-anchor="middle" dominant-baseline="central" stroke="#070c18" stroke-width="3" paint-order="stroke" pointer-events="none">
-            <text x="31.6" y="139.7">1</text>
-            <text x="44.2" y="101.0">2</text>
-            <text x="68.1" y="68.1">3</text>
-            <text x="101.0" y="44.2">4</text>
-            <text x="139.7" y="31.6">5</text>
-            <text x="180.3" y="31.6">6</text>
-            <text x="219.0" y="44.2">7</text>
-            <text x="251.9" y="68.1">8</text>
-            <text x="275.8" y="101.0">9</text>
-            <text x="288.4" y="139.7">10</text>
+            <text x="31.1" y="143.0">1</text>
+            <text x="39.9" y="110.3">2</text>
+            <text x="56.9" y="80.9">3</text>
+            <text x="80.9" y="56.9">4</text>
+            <text x="110.3" y="39.9">5</text>
+            <text x="143.0" y="31.1">6</text>
+            <text x="177.0" y="31.1">7</text>
+            <text x="209.7" y="39.9">8</text>
+            <text x="239.1" y="56.9">9</text>
+            <text x="263.1" y="80.9">10</text>
+            <text x="280.1" y="110.3">11</text>
+            <text x="288.9" y="143.0">12</text>
           </g>
           <path d="M85,160 A75,75 0 0,1 235,160" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,4"/>
           
@@ -206,9 +217,15 @@
         </svg>
       </div>
 
-            <div class="grid grid-cols-2 gap-2 mb-6">
-        <input class="concept-input" id="concept-left" placeholder="← Left concept" oninput="saveConcepts()">
-        <input class="concept-input" id="concept-right" placeholder="Right concept →" oninput="saveConcepts()">
+      <div class="concept-card mb-6">
+        <label class="concept-half concept-left">
+          <svg class="concept-arrow" viewBox="0 0 64 12" aria-hidden="true"><path d="M62 6H2M8 1L2 6l6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <textarea class="concept-input" id="concept-left" rows="1" placeholder="Left concept" aria-label="Left concept" oninput="saveConcepts();fitConcept(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"></textarea>
+        </label>
+        <label class="concept-half concept-right">
+          <svg class="concept-arrow" viewBox="0 0 64 12" aria-hidden="true"><path d="M2 6h60M56 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <textarea class="concept-input" id="concept-right" rows="1" placeholder="Right concept" aria-label="Right concept" oninput="saveConcepts();fitConcept(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"></textarea>
+        </label>
       </div>
 
       <div id="controls-active" class="flex flex-col gap-3 mt-4">
@@ -406,14 +423,15 @@ function generateCard(){
   saveState(); renderGame();
 }
 
-// ═══ 1-10 SECTIONS ═══ (each section is 18°; section 1 = far left, 10 = far right)
-function sectionOf(deg){ return Math.max(1, Math.min(10, Math.floor(deg / 18) + 1)); }
-function sectionCenter(sec){ return (sec - 1) * 18 + 9; }
+// ═══ 1-12 SECTIONS ═══ (each section is 15°; section 1 = far left, 12 = far right)
+const SECTIONS = 12, SECTION_DEG = 180 / SECTIONS;
+function sectionOf(deg){ return Math.max(1, Math.min(SECTIONS, Math.floor(deg / SECTION_DEG) + 1)); }
+function sectionCenter(sec){ return (sec - 1) * SECTION_DEG + SECTION_DEG / 2; }
 function snapAngle(deg){ return sectionCenter(sectionOf(deg)); }
 
 function generateTarget(){
   state.history.push(getSnapshot()); state.future=[];
-  state.targetAngle = sectionCenter(Math.floor(Math.random() * 10) + 1); // random section 1-10
+  state.targetAngle = sectionCenter(Math.floor(Math.random() * SECTIONS) + 1); // random section 1-12
   state.isScored = false; state.dialAngle = 90; state.oppAwarded = false;
   saveState(); renderGame();
 }
@@ -459,6 +477,8 @@ function redo(){ if(!state.future.length) return; state.history.push(getSnapshot
 function confirmReset(){ document.getElementById('modal-overlay').classList.remove('hidden'); }
 function closeModal(){ document.getElementById('modal-overlay').classList.add('hidden'); }
 function resetGame(){ state.team1={name:state.team1.name,score:0}; state.team2={name:state.team2.name,score:1}; state.activeTeam=1; state.round=1; state.history=[]; state.future=[]; state._catchup=false; state.dialAngle=90; state.isScored=false; updateDialNeedle(90); saveState(); closeModal(); renderGame(); }
+// Grow a concept box to fit its words (one line, or two when they wrap)
+function fitConcept(el){ el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
 function saveConcepts(){ state.conceptLeft=document.getElementById('concept-left').value; state.conceptRight=document.getElementById('concept-right').value; saveState(); }
 
 // ═══ SVG ARC MATH ═══
@@ -473,8 +493,8 @@ function updateWedges(t) {
   const CX = 160, CY = 160, R = 150, T = sectionOf(t);
   const set = (id, sec) => {
     const el = document.getElementById(id);
-    if (sec < 1 || sec > 10) { el.setAttribute('d', ''); return; } // off the dial
-    el.setAttribute('d', describeArc(CX, CY, R, (sec - 1) * 18, sec * 18));
+    if (sec < 1 || sec > SECTIONS) { el.setAttribute('d', ''); return; } // off the dial
+    el.setAttribute('d', describeArc(CX, CY, R, (sec - 1) * SECTION_DEG, sec * SECTION_DEG));
   };
   set('wedge-2a', T - 2); set('wedge-2b', T + 2);
   set('wedge-3a', T - 1); set('wedge-3b', T + 1);
@@ -508,6 +528,7 @@ function renderGame(){
 
   document.getElementById('concept-left').value=state.conceptLeft||'';
   document.getElementById('concept-right').value=state.conceptRight||'';
+  ['concept-left','concept-right'].forEach(id=>fitConcept(document.getElementById(id)));
 
   const scoredPanel = document.getElementById('controls-scored');
   if(state.isScored) {
