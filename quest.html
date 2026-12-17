@@ -514,6 +514,11 @@
             <span style="color: var(--evil-hi); font-family: 'Cinzel', serif; font-size: 0.85em;">Blind Hunter</span>.</p>
         </div>
 
+        <div id="dcTwoFailsNote" class="inner-card hidden" style="border-color: rgba(217,64,64,0.4); background: rgba(217,64,64,0.05);">
+          <p class="label-sm" style="color: var(--evil-hi); margin-bottom: 0.5rem;">8+ Players: Two Fails</p>
+          <p style="font-size: 1rem; line-height: 1.6; color: var(--text);">In the Director's Cut with 8 or more players, the <strong>3rd and 4th Quests</strong> both need <strong>two Fail cards</strong> to fail.</p>
+        </div>
+
         <div id="dcRoleChoice" class="inner-card opacity-50 pointer-events-none" style="transition: opacity 0.2s;">
           <p class="label-sm" style="margin-bottom: 0.35rem;">Good Role Selector</p>
           <p style="font-size: 0.95rem; color: var(--text-dim); font-style: italic; margin-bottom: 1rem; line-height: 1.5;">In games of 6 or more, you must include one of these roles.</p>
@@ -633,7 +638,7 @@
       "6":  { good: {"Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1}, evil: {"Minion": 1, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "7":  { good: {"Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1}, evil: {"Minion": 2, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "8":  { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1}, evil: {"Minion": 2, "Morgan le Fey": 1, "Blind Hunter": 1} },
-      "9":  { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1, "Archduke": 1}, evil: {"Minion": 3, "Morgan le Fey": 1, "Blind Hunter": 1} },
+      "9":  { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Archduke": 1}, evil: {"Minion": 3, "Morgan le Fey": 1, "Blind Hunter": 1} },
       "10": { good: {"Loyal Servant": 1, "Cleric": 1, "DYNAMIC_ROLE": 1, "Duke": 1, "Archduke": 1}, evil: {"Minion": 3, "Morgan le Fey": 1, "Blind Hunter": 1} }
     };
 
@@ -722,6 +727,7 @@
           dcRoleChoice.classList.add('opacity-50', 'pointer-events-none');
           dcRandomNote.classList.remove('hidden');
         }
+        document.getElementById('dcTwoFailsNote').classList.toggle('hidden', currentCountInt < 8);
       }
 
       playerCountDisplay.textContent = `Player Count: ${currentCount}`;
