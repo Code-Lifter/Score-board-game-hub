@@ -78,6 +78,37 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size
 .team0{color:var(--red)} .team1{color:var(--blue)} .teamc{color:var(--green)}
 
 .hero .name{font-size:3rem}
+.kit{display:flex;justify-content:center;align-items:center;gap:34px}
+.stopwatch{position:relative;width:128px;flex-shrink:0}
+.stopwatch svg{display:block;width:100%}
+.stopwatch>div{position:absolute;left:0;right:0;top:56.9%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;color:#202126}
+.stopwatch b{font:400 2.7rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+.stopwatch span{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+/* big emoji + name of the round on the hand-off screen */
+.rule{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rule span{font-size:3.6rem;line-height:1.2}
+.rule b{font:400 1.9rem/1.2 var(--font-display)}
+@media (prefers-reduced-motion:no-preference){
+  .rule.r0 span{animation:talk .9s ease-in-out infinite}
+  .rule.r1 span{animation:hop 1.3s ease-in-out infinite}
+  .rule.r2 span{animation:sway 1.8s ease-in-out infinite}
+  @keyframes talk{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(-6deg)}}
+  @keyframes hop{0%,55%,100%{transform:none}30%{transform:translateY(-14px)}}
+  @keyframes sway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+}
+/* the paused screen's Resume button breathes so it asks to be tapped */
+@media (prefers-reduced-motion:no-preference){
+  .btn.pulse{animation:beat .5s ease-in-out infinite alternate}
+  @keyframes beat{from{transform:scale(.95)}to{transform:scale(1.04)}}
+}
+/* face-down deck on the hand-off screen: two cards fanned out under the top one */
+.deck{position:relative;width:130px;aspect-ratio:63/88;flex-shrink:0;margin:8px 0 10px}
+.deck>*{position:absolute;inset:0;border-radius:12px;background:var(--band);border:5px solid #EEEEF0;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.deck>i:nth-child(1){transform:translate(-9px,4px) rotate(-8deg);filter:brightness(.7)}
+.deck>i:nth-child(2){transform:translate(7px,2px) rotate(6deg);filter:brightness(.85)}
+.deck>div{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.deck b{font:400 3.4rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+.deck span{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .rounds{display:grid;gap:8px}
 .rounds div{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center}
 .rounds b{font:400 1.3rem var(--font-display);text-align:center}
@@ -103,28 +134,29 @@ main.turnview{height:100dvh;overflow:hidden;padding-block:8px 10px;gap:10px}
   width:min(100cqw, 100cqh * 63 / 88);
   container-type:inline-size;
   background:linear-gradient(180deg,#EEEEF0,#E3E3E6);color:#2A2B30;
-  border-radius:16px;border-radius:5cqi;padding:34px 26px 0;padding:11cqi 9cqi 0;
+  border-radius:16px;border-radius:5cqi;padding:28px 20px 0;padding:9cqi 7cqi 0;
   box-shadow:0 1px 0 rgba(0,0,0,.06),0 12px 30px -14px rgba(0,0,0,.45);overflow:hidden}
 .mcard.k1{--k:#2E9A55}.mcard.k2{--k:#1E8FC9}.mcard.k3{--k:#7B3FA0}.mcard.k4{--k:#E2502F}.mcard.k5{--k:#2A2C33}
-.mc-name{font:600 1.6rem/1.2 var(--font-body);font-size:8.2cqi;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#202126}
-.mc-desc{margin-top:22px;margin-top:7cqi;font:400 .98rem/1.45 var(--font-body);font-size:4.5cqi;text-align:left;color:#3A3B41;min-height:0;overflow:hidden}
+.mc-name{font:600 2.4rem/1.2 var(--font-body);font-size:12.5cqi;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#202126}
+.mc-desc{margin-top:22px;margin-top:5cqi;font:400 1.5rem/1.4 var(--font-body);font-size:7.4cqi;text-align:left;color:#3A3B41;min-height:0;overflow:hidden}
 .mc-foot{margin-top:auto;padding-top:16px;padding-top:4cqi;display:flex;flex-direction:column;align-items:center;gap:12px;gap:4cqi;width:100%;flex-shrink:0}
 .mc-dots{width:72px;width:24cqi;border-top:2px dotted #A9AAB0}
-.mc-cat{font:800 .74rem/1 var(--font-body);font-size:3.4cqi;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-align:center}
-.mc-pts{background:var(--k);color:#fff;width:68px;height:44px;width:21cqi;height:14cqi;border-radius:999px 999px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;padding-bottom:1.6cqi;line-height:1}
-.mc-pts b{font:800 1.4rem/1 var(--font-body);font-size:6.6cqi}
-.mc-pts small{font:800 .46rem/1 var(--font-body);font-size:2.2cqi;letter-spacing:.14em;margin-top:2px}
+.mc-cat{font:800 .95rem/1 var(--font-body);font-size:5cqi;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-align:center}
+.mc-pts{background:var(--k);color:#fff;width:94px;height:62px;width:29cqi;height:19cqi;border-radius:999px 999px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;padding-bottom:1.6cqi;line-height:1}
+.mc-pts b{font:800 2rem/1 var(--font-body);font-size:9.8cqi}
+.mc-pts small{font:800 .6rem/1 var(--font-body);font-size:3.2cqi;letter-spacing:.14em;margin-top:2px}
 /* on wide screens keep the controls a sensible width around the card */
 main.turnview{max-width:900px}
 .turnview>*:not(.swipe){width:100%;max-width:560px;align-self:center}
 .swipe{position:relative;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
 .swipe:active{cursor:grabbing}
-.stamp{position:absolute;top:26px;top:8cqi;z-index:2;padding:4px 10px;border:3px solid;border-radius:8px;font:400 1.5rem/1 var(--font-display);font-size:7cqi;letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
-.stamp.got{left:18px;color:var(--green);border-color:var(--green);transform:rotate(-12deg)}
-.stamp.skip{right:18px;color:var(--red);border-color:var(--red);transform:rotate(12deg)}
-.swipehint{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.stamp{position:absolute;top:50%;left:50%;z-index:2;padding:10px 18px;padding:3cqi 4cqi;border:6px solid;border-width:1.8cqi;border-radius:14px;font:400 4.4rem/1 var(--font-display);font-size:23cqi;text-align:center;white-space:nowrap;letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.92)}
+.stamp.got{color:var(--green);border-color:var(--green);transform:translate(-50%,-50%) rotate(-12deg)}
+.stamp.skip{color:var(--red);border-color:var(--red);transform:translate(-50%,-50%) rotate(12deg)}
+.swipehint{display:grid;grid-template-columns:1fr auto auto 1.4fr;gap:8px}
 .swipehint button{appearance:none;background:var(--surface);border:2px solid;border-radius:12px;min-height:48px;padding:10px;font:800 .95rem/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .swipehint .s{color:var(--red);border-color:var(--red)}
+.swipehint .u{display:grid;place-items:center;min-width:52px;color:var(--muted);border-color:var(--line)}
 .swipehint .g{color:#fff;background:var(--green);border-color:var(--green)}
 .swipehint button:disabled{opacity:.4;cursor:not-allowed}
 .timer.low{color:var(--red)}
@@ -280,7 +312,7 @@ async function lockScreen(){try{if('wakeLock' in navigator&&!wake){wake=await na
 /* ---------- game logic ---------- */
 const RULES=[
   ['Say anything','Describe the name any way you like. Do not say any part of the name itself.'],
-  ['One word','Exactly one word per clue. You can repeat that word as often as you want.'],
+  ['Only say 1 word','Exactly one word per clue. You can repeat that word as often as you want.'],
   ['Charades','No words at all. Act it out. Sounds and gestures are fine.']
 ];
 function teamClass(i){return G&&G.mode==='coop'?'tc':'t'+i}
@@ -309,7 +341,15 @@ function gotIt(){
   persist();render();
 }
 function skip(){if(G.phase!=='turn'||G.pile.length<2)return;G.pile.push(G.pile.shift());persist();render()}
-function undo(){if(!G.turnGot.length)return;G.pile.unshift(G.turnGot.pop());persist();render()}
+function undo(){if(!G.turnGot.length)return;G.pile.unshift(G.turnGot.pop());persist();render();flyBack()}
+/* the undone card flies back in from the right, the reverse of "got it" */
+function flyBack(){
+  const el=document.getElementById('swipe');
+  if(!el||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  el.querySelector('.mcard').classList.remove('pop');
+  el.animate([{transform:`translateX(${window.innerWidth}px) rotate(25deg)`,opacity:0},{transform:'none',opacity:1}],
+    {duration:380,easing:'cubic-bezier(.2,.8,.3,1.1)'});
+}
 function pause(){if(G.phase!=='turn')return;G.remaining=Math.max(0,Math.round((G.endsAt-Date.now())/1000));G.phase='paused';persist();render()}
 function resumeTurn(){G.endsAt=Date.now()+G.remaining*1000;G.phase='turn';lockScreen();persist();render();tick()}
 function endTurn(timeUp){
@@ -421,10 +461,18 @@ function vGame(){
     const dur=G.carry??G.timer;
     return `${scoreline()}
     <section class="panel ${G.mode==='coop'?'':''}" style="text-align:center;gap:14px">
-      <h3>Round ${G.round+1} of 3 · ${RULES[G.round][0]}</h3>
+      <h3>Round ${G.round+1} of 3</h3>
       <h2 class="${teamText(t)}" style="font-size:2.2rem">${G.mode==='coop'?'Next clue-giver':'Pass to '+tn}</h2>
-      <p>${RULES[G.round][1]}</p>
-      <p class="muted">${left} card${left===1?'':'s'} left in this round · ${dur}s turn${G.carry?' (time carried over)':''}</p>
+      <div class="rule r${G.round}"><span aria-hidden="true">${['🗣️','☝️','🎭'][G.round]}</span><b>${RULES[G.round][0]}</b></div>
+      <div class="kit">
+      <div class="deck ${teamClass(t)}" role="img" aria-label="${left} card${left===1?'':'s'} left in this round"><i></i><i></i><div><b>${left}</b><span>card${left===1?'':'s'} left</span></div></div>
+      <div class="stopwatch ${teamClass(t)}" role="img" aria-label="${dur} second turn">
+        <svg viewBox="0 0 100 116" aria-hidden="true"><g fill="var(--band)"><rect x="42" y="0" width="16" height="9" rx="3"/><rect x="46" y="7" width="8" height="12"/><rect x="78" y="20" width="12" height="9" rx="3" transform="rotate(45 84 24.5)"/></g>
+          <circle cx="50" cy="66" r="45" fill="#EEEEF0" stroke="var(--band)" stroke-width="8"/>
+          <circle cx="50" cy="66" r="36" fill="none" stroke="#77787F" stroke-width="4" stroke-dasharray="1.6 17.25" stroke-dashoffset=".8"/></svg>
+        <div><b>${dur}</b><span>sec</span></div></div>
+      </div>
+      ${G.carry?'<p class="muted">Time carried over</p>':''}
     </section>
     <button class="btn primary big" data-a="go">Start turn</button>
     <div class="row" style="justify-content:space-between"><button class="link" data-a="home">Menu</button><button class="link" data-a="quit">End game</button></div>
@@ -437,14 +485,11 @@ function vGame(){
     <div class="clockrow"><div class="cbar l"><i class="clockbar" style="width:${leftS/G.dur*100}%"></i></div><div id="clock" class="timer ${leftS<=10?'low':''}">${leftS}</div><div class="cbar r"><i class="clockbar" style="width:${leftS/G.dur*100}%"></i></div></div>
     ${G.phase==='paused'
       ?`<section class="panel" style="text-align:center"><h2>Paused</h2><p class="muted">The card is hidden while paused.</p></section>
-        <button class="btn primary big" data-a="resumeTurn">Resume · ${G.remaining}s left</button>
+        <button class="btn primary big pulse" data-a="resumeTurn">Resume · ${G.remaining}s left</button>
         <button class="btn ghost" data-a="endNow">End turn now</button>`
-      :`<div class="swipe" id="swipe">${tagHTML(card,teamClass(t),RULES[G.round][0],'<span class="stamp got">GOT IT</span><span class="stamp skip">SKIP</span>')}</div>
-        <div class="swipehint"><button class="s" data-a="swipeSkip" ${left<2?'disabled':''}>${left<2?'Last card':'← Skip'}</button><button class="g" data-a="swipeGot">Got it →</button></div>
-        <div class="row" style="justify-content:space-between">
-          <button class="btn small ghost" data-a="undo" ${G.turnGot.length?'':'disabled'}>Undo last (${G.turnGot.length})</button>
-          <span class="muted" style="font-variant-numeric:tabular-nums">${left} left</span>
-          <button class="btn small ghost" data-a="pause">Pause</button></div>`}`;
+      :`<div class="swipe" id="swipe">${tagHTML(card,teamClass(t),RULES[G.round][0],'<span class="stamp got">GOT<br>IT</span><span class="stamp skip">SKIP</span>')}</div>
+        <div class="swipehint"><button class="s" data-a="swipeSkip" ${left<2?'disabled':''}>${left<2?'Last card':'← Skip'}</button><button class="u" data-a="undo" ${G.turnGot.length?'':'disabled'} aria-label="Undo last card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="u" data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="g" data-a="swipeGot">Got it →</button></div>
+        <div class="muted" style="text-align:center;font-variant-numeric:tabular-nums">${left} left</div>`}`;
   }
   case 'review':{
     const pts=G.turnGot.filter(i=>!G.off.includes(i)).reduce((a,i)=>a+G.cards[i].pts,0);
@@ -548,7 +593,17 @@ function render(){
   const playing=view==='game'&&!!G&&G.phase==='turn';
   app.classList.toggle('turnview',playing);
   document.body.classList.toggle('playing',playing); // hides the site nav bar during a turn
+  fitCard();
 }
+/* shrink a long description until the whole of it fits on the card */
+function fitCard(){
+  const d=document.querySelector('.mcard .mc-desc');if(!d)return;
+  d.style.fontSize='';
+  let px=parseFloat(getComputedStyle(d).fontSize);
+  while(d.scrollHeight>d.clientHeight+1&&px>9)d.style.fontSize=(--px)+'px';
+}
+window.addEventListener('resize',fitCard);
+document.fonts?.ready.then(fitCard);
 
 /* ---------- events ---------- */
 function defaultSetup(){
