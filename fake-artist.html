@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Fake Artist</title>
+<meta name="claude:search" content="A pass-the-phone party game helper called The Fake Artist. Players' names hang on a yellow gallery wall as covered pictures; each person taps their name and holds to see the secret subject, while one player gets a blank canvas. It then tracks drawing turns, the vote and scores to 5. A hidden-role drawing game for 4 to 10 people, with an optional question master.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* A gallery wall in taxi yellow, white dust sheets, frames in each player's pen colour, black floor */
+:root{color-scheme:light;--wall:#ffd01f;--ink:#15130f;--sheet:#fff;--hot:#d9201a;--big:"Dela Gothic One","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--wall);color:var(--ink);font:500 17px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(32px,9vw,52px)/1.05 var(--big);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#app{flex:1 0 auto;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:760px;margin:auto;padding:22px 16px 28px;display:flex;flex-direction:column;gap:18px}
+footer{background:var(--ink);color:#fff;padding:14px max(16px,calc(50vw - 364px)) 18px;display:flex;flex-direction:column;gap:6px;position:sticky;bottom:0;z-index:2}
+footer :focus-visible{outline-color:var(--wall)}
+.go{background:var(--wall);color:var(--ink);border:0;border-radius:4px;font:400 19px/1.2 var(--big);padding:15px;width:100%}
+.go:disabled{background:#4a463d;color:#fff;cursor:default}
+.two{display:flex;gap:10px}
+.link{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:8px}
+.tip{background:var(--ink);color:#fff;padding:12px 14px;border-radius:4px}
+body:not(.beginner) .tip{display:none}
+.still *,.still *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero svg{display:block;width:100%;height:auto;max-height:260px}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rows li{display:flex;gap:6px;align-items:center}
+.rows i{width:30px;height:44px;border:8px solid var(--c);background:#fff;flex:none}
+input,select{background:#fff;border:2px solid var(--ink);border-radius:4px;height:48px;padding:0 12px;width:100%}
+.rows button,.plain{background:none;border:2px solid var(--ink);border-radius:4px;width:44px;flex:none;font-weight:700;padding:0}
+.plain{width:100%;padding:8px 14px;height:auto}
+.rows button:disabled{opacity:.25;cursor:default}
+label,.lab{font-weight:700;display:block;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:10px 8px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.small{font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:-8px}
+
+.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
+@media(min-width:600px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pic{position:relative;aspect-ratio:4/3;padding:0;border:12px solid var(--c);background:var(--sheet);box-shadow:5px 7px 0 #a67c00;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background-image:repeating-linear-gradient(94deg,#0000 0 17px,#0001 21px,#0000 27px)}
+.pic b{font:400 clamp(17px,5.2vw,25px)/1.1 var(--big);padding:0 6px;overflow-wrap:anywhere;max-width:100%}
+.pic span{font-size:14px;font-weight:700}
+.pic.seen{background-color:#d8d3c6}
+.pic:active{transform:translate(2px,3px);box-shadow:3px 4px 0 #a67c00}
+
+.frame{position:relative;flex:1;min-height:300px;max-height:460px;border:clamp(16px,5vw,26px) solid var(--c);background:#fff;box-shadow:8px 10px 0 #a67c00;overflow:hidden;cursor:pointer;padding:0;width:100%;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+.art b{font:400 clamp(30px,10vw,50px)/1.08 var(--big);overflow-wrap:anywhere;max-width:100%}
+.cloth{position:absolute;inset:-2px;background:#eeeae0 repeating-linear-gradient(94deg,#0000 0 28px,#0002 38px,#0000 52px);display:flex;align-items:center;justify-content:center;font:400 24px/1.2 var(--big);padding:20px;text-align:center;transition:transform .28s cubic-bezier(.3,.8,.4,1)}
+.open .cloth{transform:translateY(-102%)}
+
+.turn{border:clamp(16px,5vw,26px) solid var(--c);background:#fff;box-shadow:8px 10px 0 #a67c00;padding:30px 14px;text-align:center}
+.turn b{display:block;font:400 clamp(32px,10vw,52px)/1.08 var(--big);overflow-wrap:anywhere}
+.order{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.order li{border:3px solid var(--c);background:#fff;padding:3px 10px;font-weight:700;overflow-wrap:anywhere}
+.order .now{background:var(--ink);color:#fff}
+.score{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.score li{display:grid;grid-template-columns:minmax(0,1fr) 38% 4.2em;gap:10px;align-items:center;font-weight:700}
+.score .n{overflow-wrap:anywhere;line-height:1.2}
+.pips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.pips i{height:20px;border:2px solid var(--ink);background:#fff}.pips .on{background:var(--c)}
+.score u{text-decoration:none;color:var(--ink);background:#fff;padding:0 5px;margin-left:4px}
+#app details{border-top:2px solid var(--ink);padding-top:8px}
+#app summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ol{padding-left:1.3em;margin:0 0 10px}ol li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="app"></div>
+<script>
+{
+// ---------- Data: add your own categories and subjects here ----------
+const WORDS = {
+  "Animals": ["Elephant","Penguin","Giraffe","Octopus","Kangaroo","Snail","Shark","Flamingo","Hedgehog","Crocodile","Owl","Turtle","Koala","Spider","Camel","Butterfly"],
+  "Food": ["Pizza","Hamburger","Ice cream","Banana","Sushi","Birthday cake","Pineapple","Hot dog","Fried egg","Watermelon","Doughnut","Spaghetti","Taco","Cheese","Meat pie","Popcorn"],
+  "Around the house": ["Toilet","Bathtub","Lamp","Sofa","Toaster","Washing machine","Ladder","Teapot","Vacuum cleaner","Bunk bed","Mirror","Clock","Scissors","Umbrella","Kettle","Frying pan"],
+  "Places": ["Beach","Castle","Lighthouse","Farm","Airport","Supermarket","Volcano","Zoo","Gym","Cinema","Desert island","Playground","Hospital","Swimming pool","Library","Building site"],
+  "Getting around": ["Bicycle","Helicopter","Submarine","Tram","Hot air balloon","Skateboard","Fire engine","Sailing boat","Rocket","Tractor","Motorbike","Canoe","Cable car","Digger","Scooter","Train"],
+  "Jobs": ["Firefighter","Chef","Astronaut","Dentist","Farmer","Pirate","Builder","Magician","Hairdresser","Police officer","Clown","Teacher","Lifeguard","Photographer","Plumber","Judge"],
+  "Sport": ["Rugby","Basketball","Surfing","Boxing","Tennis","Weightlifting","Archery","Golf","Skiing","Bowling","Cricket","Darts","Fencing","Diving","Table tennis","Gymnastics"],
+  "Make-believe": ["Dragon","Unicorn","Mermaid","Robot","Ghost","Vampire","Alien","Witch","Zombie","Fairy","Giant","Time machine","Treasure map","Werewolf","Wizard","Haunted house"],
+  "Famous landmarks": ["Eiffel Tower","Statue of Liberty","Pyramids","Sydney Opera House","Big Ben","Stonehenge","Leaning Tower of Pisa","Great Wall of China","Golden Gate Bridge","Uluru","Colosseum","Taj Mahal"],
+  "Outdoors": ["Campfire","Tent","Snowman","Rainbow","Cactus","Waterfall","Scarecrow","Barbecue","Kite","Beehive","Palm tree","Thunderstorm","Sandcastle","Bird's nest","Fishing","Picnic"]
+};
+const COLOURS = ["#d9201a","#1747d1","#0b8a4b","#7a2bbf","#f0569c","#8a4b1c","#0d9fb8","#15130f","#f26a00","#7d8791"];
+const KEY = "fake-artist-v1", GOAL = 5;
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const hot = window.claude && window.claude.hot;
+
+const fresh = () => ({ stage:"setup", players:[0,1,2,3,4].map(i => ({ id:i, n:"", c:COLOURS[i], s:0 })), qmOn:false, qm:0, cat:"", used:[],
+  round:0, fake:null, word:"", category:"", looks:{}, start:null, turn:0, drawing:false, accused:null, gains:{}, how:"", beginner:true, anim:true });
+let S = fresh(), looking = null;
+
+const name = p => p.n.trim() || "Player " + (S.players.indexOf(p) + 1);
+const by = id => S.players.find(p => p.id === id);
+const qm = () => S.qmOn ? S.players[S.qm % S.players.length] : null;
+const artists = () => S.players.filter(p => p !== qm());
+const order = () => { const a = artists(), i = a.findIndex(p => p.id === S.start); return a.slice(i).concat(a.slice(0, i)); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const tip = t => `<p class="tip small">${t}</p>`;
+
+function draw(top) {
+  document.body.classList.toggle("beginner", S.beginner);
+  document.body.classList.toggle("still", !S.anim);
+  app.innerHTML = looking !== null ? lookView() : views[S.stage]();
+  save();
+  if (top) scrollTo(0, 0);
+}
+const page = (main, foot) => `<main>${main}</main>${foot ? `<footer>${foot}</footer>` : ""}`;
+const pics = (list, act, note) => `<div class="wall">${list.map(p => `<button class="pic ${note && S.looks[p.id] ? "seen" : ""}" style="--c:${p.c}" data-a="${act}" data-i="${p.id}"><b>${esc(name(p))}</b>${note ? `<span>${note(p)}</span>` : ""}</button>`).join("")}</div>`;
+const looked = p => { const n = S.looks[p.id] || 0; return n > 1 ? `Looked ${n} times` : n ? "Looked" : ""; };
+
+const apple = x => `<g transform="translate(${x} 0)" fill="none" stroke="#15130f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M62 92C40 74 16 92 22 124c5 28 24 44 40 34 16 10 36-6 40-34 5-32-18-50-40-32Z"/><path d="M62 92C62 78 66 68 76 60"/><path d="M68 74c12-14 26-12 32-8-6 12-20 16-32 8Z"/></g>`;
+const HERO = `<div class="hero"><svg viewBox="0 0 520 210" role="img" aria-label="Three framed pictures. Two show an apple, one is blank.">
+${[[10,"#1747d1"],[185,"#d9201a"],[360,"#0b8a4b"]].map(([x,c],i) => `<path d="M${x+75} 4L${x+30} 38M${x+75} 4L${x+120} 38" stroke="#15130f" stroke-width="3"/><circle cx="${x+75}" cy="5" r="5" fill="#15130f"/><rect x="${x+9}" y="47" width="150" height="150" fill="#a67c00"/><rect x="${x}" y="37" width="150" height="150" fill="${c}"/><path d="M${x} 187l14-14h122v-122l14-14v150Z" fill="#0003"/><rect x="${x+14}" y="51" width="122" height="122" fill="#fff"/>${i === 1 ? "" : apple(x + 13)}`).join("")}</svg></div>`;
+
+const RULES = `<details><summary>How to play</summary><ol>
+<li>Pass the phone round. Tap your name and hold the picture to see the secret subject. One person gets a blank canvas: they are the fake artist.</li>
+<li>Get one big sheet of paper and a different coloured pen each.</li>
+<li>Take turns adding one mark, without lifting the pen, going clockwise. Everyone gets two turns.</li>
+<li>Draw enough to show you know the subject, but not so much that the fake works it out.</li>
+<li>Count down from 3 and all point at who you think is the fake.</li>
+<li>If the fake gets the most votes, they are caught, but get one guess at the subject. A tie means they escape.</li></ol>
+<p>Fake escapes or guesses right: 2 points to the fake, and 2 to the question master if you have one. Fake is caught and guesses wrong: 1 point to every other artist. First to 5 wins.</p></details>`;
+
+const views = {
+  setup() {
+    const n = S.players.length, ok = artists().length >= 3, scored = S.players.some(p => p.s);
+    return page(`<h1>The Fake Artist</h1>${HERO}
+    <p>Everyone sees the secret subject except one. Draw together, then find the fake.</p>
+    <div><span class="lab">Players, in the order you're sitting (clockwise)</span><ul class="rows">${S.players.map((p, i) => `<li style="--c:${p.c}"><i></i><input id="n${p.id}" data-n="${p.id}" maxlength="16" autocomplete="off" autocapitalize="words" aria-label="Name of player ${i + 1}" placeholder="Player ${i + 1}" value="${esc(p.n)}"><button data-a="up" data-i="${p.id}" ${i ? "" : "disabled"} aria-label="Move player ${i + 1} up">↑</button><button data-a="del" data-i="${p.id}" ${n > 3 ? "" : "disabled"} aria-label="Remove player ${i + 1}">✕</button></li>`).join("")}</ul></div>
+    ${n < 10 ? `<button class="plain" data-a="add">Add a player</button>` : ""}
+    <div><span class="lab">Who picks the subject?</span><div class="seg"><button data-a="qm0" aria-pressed="${!S.qmOn}">The phone</button><button data-a="qm1" aria-pressed="${S.qmOn}">Question master</button></div></div>
+    ${S.qmOn ? `<div><label for="qmsel">First question master</label><select id="qmsel">${S.players.map((p, i) => `<option value="${i}" ${p === qm() ? "selected" : ""}>${esc(name(p))}</option>`).join("")}</select></div><p class="small">They write the subject, know who the fake is and don't draw. The job moves one seat clockwise each round.</p>`
+      : `<div><label for="cat">Category</label><select id="cat"><option value="">Surprise us</option>${Object.keys(WORDS).map(c => `<option ${c === S.cat ? "selected" : ""}>${c}</option>`).join("")}</select></div><p class="small">Everyone draws, and nobody knows who the fake is.</p>`}
+    ${RULES}
+    <div class="opts"><button class="link" data-a="beg" aria-pressed="${S.beginner}">Beginner tips: ${S.beginner ? "on" : "off"}</button><button class="link" data-a="ani" aria-pressed="${S.anim}">Animations: ${S.anim ? "on" : "off"}</button>${scored ? `<button class="link" data-a="zero">Reset scores</button>` : ""}</div>`,
+    `<button class="go" data-a="deal" ${ok ? "" : "disabled"}>${ok ? "Start round" : "Add another player"}</button>${ok && n < 5 ? `<p class="small">It works with ${n}, but it's best with 5 or more.</p>` : ""}`);
+  },
+  write() {
+    return page(`<h2>${esc(name(qm()))}, write the subject</h2>${tip("Keep the screen to yourself. Pick something easy: you score when the fake artist gets away with it.")}
+    <div><label for="wc">Category (everyone sees this)</label><input id="wc" data-w="category" maxlength="30" autocomplete="off" placeholder="Animals" value="${esc(S.category)}"></div>
+    <div><label for="ww">Subject (the fake doesn't see this)</label><input id="ww" data-w="word" maxlength="30" autocomplete="off" placeholder="Penguin" value="${esc(S.word)}"></div>
+    <button class="plain" data-a="suggest">Suggest one for me</button>`,
+    `<button class="go" data-a="wrote" ${S.word.trim() && S.category.trim() ? "" : "disabled"}>Hang the pictures</button><button class="link" data-a="home">Back to players</button>`);
+  },
+  wall() {
+    const left = artists().filter(p => !S.looks[p.id]).length, q = qm();
+    return page(`<h2>Tap your name</h2><p>Category: <strong>${esc(S.category)}</strong></p>${tip("Pass the phone round. Look at your own picture only, then hand it on. If someone looks twice, it shows here.")}
+    ${pics(artists(), "look", looked)}
+    ${q ? `<button class="plain" data-a="look" data-i="${q.id}">${esc(name(q))} (question master): see who the fake is</button>` : ""}`,
+    `<button class="go" data-a="todraw" ${left ? "disabled" : ""}>${left ? `${left} still to look` : S.drawing ? "Back to drawing" : "Start drawing"}</button><button class="link" data-a="home">Cancel this round</button>`);
+  },
+  draw() {
+    const o = order(), t = S.turn, p = o[t % o.length];
+    return page(`<h2>Round ${t < o.length ? 1 : 2} of 2</h2><p>Category: <strong>${esc(S.category)}</strong></p>
+    <div class="turn" style="--c:${p.c}"><b>${esc(name(p))}</b>draws one mark on the paper</div>
+    <ul class="order">${o.map(x => `<li style="--c:${x.c}" class="${x === p ? "now" : ""}">${esc(name(x))}</li>`).join("")}</ul>
+    ${tip("One mark means the pen stays on the paper. Show you know the subject without giving it away to the fake.")}`,
+    `<button class="go" data-a="next">${t === o.length * 2 - 1 ? "Done, time to vote" : "Done, next artist"}</button><div class="two"><button class="link" data-a="prev" ${t ? "" : "hidden"}>Undo</button><button class="link" data-a="again">Forgot the subject?</button><button class="link" data-a="vote">Skip to vote</button></div>`);
+  },
+  vote() {
+    return page(`<h2 id="cd" aria-live="assertive">Who is the fake?</h2><p>Everyone points at the same time. Then tap whoever got the most votes.</p>
+    <button class="plain" data-a="count">Count down from 3</button>${pics(artists(), "accuse")}
+    ${tip("If two people tie for the most votes, the fake artist gets away.")}`,
+    `<button class="go" data-a="tie">It was a tie</button><button class="link" data-a="undraw">Back to drawing</button>`);
+  },
+  guess() {
+    const f = by(S.fake);
+    return page(`<h2>Caught! It was ${esc(name(f))}</h2><p>${esc(name(f))}, you get one guess. Say the subject out loud. The category was <strong>${esc(S.category)}</strong>.</p>
+    <div class="turn" style="--c:${f.c}">${S.how === "shown" ? `The subject was<b>${esc(S.word)}</b>` : `<button class="plain" data-a="show">Guess made, show the subject</button>`}</div>`,
+    S.how === "shown" ? `<p>Did they get it?</p><div class="two"><button class="go" data-a="right">Yes</button><button class="go" data-a="wrong">No</button></div>` : `<button class="link" data-a="vote">Tapped the wrong person? Go back</button>`);
+  },
+  end() {
+    const f = by(S.fake), top = Math.max(...S.players.map(p => p.s)), win = top >= GOAL ? S.players.filter(p => p.s === top) : [];
+    const msg = { tie:"The vote was tied, so the fake gets away.", missed:S.accused === null ? "" : `You picked ${esc(name(by(S.accused)))}, who was a real artist.`, right:"Caught, but they guessed the subject.", wrong:"Caught, and they couldn't name the subject." }[S.how];
+    return page(`<h2>${win.length ? `${win.map(p => esc(name(p))).join(" and ")} win${win.length > 1 ? "" : "s"} the game!` : S.how === "wrong" ? "The artists win the round" : "The fake wins the round"}</h2>
+    <p>${msg}</p><div class="turn" style="--c:${f.c}">The fake was<b>${esc(name(f))}</b>The subject was <strong>${esc(S.word)}</strong></div>
+    <ul class="score">${[...S.players].sort((a, b) => b.s - a.s).map(p => `<li style="--c:${p.c}"><span class="n">${esc(name(p))}</span><span class="pips">${[1,2,3,4,5].map(i => `<i class="${p.s >= i ? "on" : ""}"></i>`).join("")}</span><span>${p.s}${S.gains[p.id] ? `<u>+${S.gains[p.id]}</u>` : ""}</span></li>`).join("")}</ul>`,
+    `<button class="go" data-a="${win.length ? "newgame" : "nextround"}">${win.length ? "New game" : "Next round"}</button><div class="two"><button class="link" data-a="undo">Undo result</button><button class="link" data-a="leave">Change players</button></div>`);
+  }
+};
+
+function lookView() {
+  const p = by(looking);
+  return page(`<h2>${esc(name(p))}</h2><p>Only ${esc(name(p))} should be looking now.${S.looks[p.id] ? " This picture has been looked at already." : ""}</p>
+  <button class="frame" id="frame" style="--c:${p.c}" aria-label="Press and hold to see your picture"><span class="art" id="art" aria-live="polite"></span><span class="cloth">Press and hold to look</span></button>
+  ${tip("Let go and the sheet drops back down. You can hold it again before you hand the phone on.")}`,
+  `<button class="go" data-a="shut" id="shut">Not ${esc(name(p))}? Go back</button>`);
+}
+let peeked = false;
+function lift() {
+  const fr = document.getElementById("frame"); if (!fr || fr.classList.contains("open")) return;
+  const p = by(looking), art = document.getElementById("art");
+  // Both versions share one layout, so nobody can tell them apart from across the table
+  art.innerHTML = p === qm() ? `<span>The fake artist is</span><b>${esc(name(by(S.fake)))}</b><span>Subject: ${esc(S.word)}</span>`
+    : p.id === S.fake ? `<span>${esc(S.category)}</span><b>&nbsp;</b><span>Blank. You are the fake artist.</span>`
+    : `<span>${esc(S.category)}</span><b>${esc(S.word)}</b><span>You are a real artist.</span>`;
+  fr.classList.add("open");
+  if (!peeked) { peeked = true; S.looks[p.id] = (S.looks[p.id] || 0) + 1; save(); document.getElementById("shut").textContent = "Done, pass the phone on"; }
+}
+function drop() {
+  const fr = document.getElementById("frame"); if (!fr) return;
+  fr.classList.remove("open"); document.getElementById("art").innerHTML = "";
+}
+
+function choose(cat) {
+  let pool = [];
+  for (const c of cat ? [cat] : Object.keys(WORDS)) for (const w of WORDS[c]) pool.push([c, w]);
+  let left = pool.filter(x => !S.used.includes(x[1]));
+  if (!left.length) { S.used = S.used.filter(w => !pool.some(x => x[1] === w)); left = pool; }
+  if (!cat) { const c = pick([...new Set(left.map(x => x[0]))]); left = left.filter(x => x[0] === c); }
+  [S.category, S.word] = pick(left);
+}
+function deal() {
+  Object.assign(S, { looks:{}, turn:0, drawing:false, accused:null, gains:{}, how:"", word:"", category:"", round:S.round + 1 });
+  S.fake = pick(artists()).id; S.start = pick(artists()).id;
+  if (S.qmOn) S.stage = "write"; else { choose(S.cat); S.used.push(S.word); S.stage = "wall"; }
+}
+function finish(how) {
+  S.how = how; S.gains = {};
+  if (how === "wrong") artists().forEach(p => { if (p.id !== S.fake) S.gains[p.id] = 1; });
+  else { S.gains[S.fake] = 2; if (qm()) S.gains[qm().id] = 2; }
+  S.players.forEach(p => p.s += S.gains[p.id] || 0);
+  S.stage = "end";
+}
+const advance = () => { S.qm = (S.qm + 1) % S.players.length; };
+const keepQm = fn => { const q = S.players[S.qm % S.players.length]; fn(); S.qm = Math.max(0, S.players.indexOf(q)); };
+let timer;
+
+const acts = {
+  add() { const c = COLOURS.find(x => !S.players.some(p => p.c === x)); const id = Math.max(...S.players.map(p => p.id)) + 1; S.players.push({ id, n:"", c, s:0 }); draw(); document.getElementById("n" + id).focus(); return 1; },
+  del(i) { keepQm(() => { S.players = S.players.filter(p => p.id !== i); }); },
+  up(i) { keepQm(() => { const k = S.players.findIndex(p => p.id === i); S.players.splice(k - 1, 0, S.players.splice(k, 1)[0]); }); },
+  qm0() { S.qmOn = false; }, qm1() { S.qmOn = true; },
+  beg() { S.beginner = !S.beginner; }, ani() { S.anim = !S.anim; },
+  zero() { S.players.forEach(p => p.s = 0); },
+  deal, home() { S.stage = "setup"; },
+  suggest() { choose(""); },
+  wrote() { S.used.push(S.word); S.stage = "wall"; },
+  look(i) { looking = i; peeked = false; },
+  shut() { looking = null; },
+  todraw() { S.stage = "draw"; S.drawing = true; },
+  next() { if (++S.turn >= artists().length * 2) { S.turn--; S.stage = "vote"; } },
+  prev() { S.turn = Math.max(0, S.turn - 1); },
+  again() { S.stage = "wall"; },
+  vote() { S.stage = "vote"; S.how = ""; }, undraw() { S.stage = "draw"; },
+  count() { let n = 3; const el = document.getElementById("cd"); clearInterval(timer); el.textContent = "3";
+    timer = setInterval(() => { if (!el.isConnected) return clearInterval(timer); el.textContent = --n > 0 ? n : "Point!"; if (n <= 0) clearInterval(timer); }, 900); return 1; },
+  accuse(i) { S.accused = i; if (i === S.fake) { S.stage = "guess"; S.how = ""; } else finish("missed"); },
+  tie() { S.accused = null; finish("tie"); },
+  show() { S.how = "shown"; }, right() { finish("right"); }, wrong() { finish("wrong"); },
+  undo() { S.players.forEach(p => p.s -= S.gains[p.id] || 0); S.gains = {}; acts.vote(); },
+  nextround() { advance(); deal(); },
+  leave() { advance(); S.stage = "setup"; },
+  newgame() { acts.zero(); advance(); deal(); }
+};
+const stay = ["del","up","qm0","qm1","beg","ani","zero","suggest"];
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+  if (!acts[b.dataset.a](Number(b.dataset.i))) draw(!stay.includes(b.dataset.a));
+});
+app.addEventListener("input", e => {
+  const d = e.target.dataset;
+  if (d.n) by(Number(d.n)).n = e.target.value;
+  else if (d.w) { S[d.w] = e.target.value; app.querySelector("[data-a=wrote]").disabled = !(S.word.trim() && S.category.trim()); }
+  save();
+});
+app.addEventListener("change", e => {
+  if (e.target.id === "qmsel") S.qm = Number(e.target.value);
+  else if (e.target.id === "cat") S.cat = e.target.value;
+  else if (e.target.dataset.n && S.qmOn) { const o = document.getElementById("qmsel").options; S.players.forEach((p, i) => o[i].textContent = name(p)); }
+  save();
+});
+app.addEventListener("pointerdown", e => { if (e.target.closest("#frame")) lift(); });
+for (const t of ["pointerup","pointercancel","blur"]) addEventListener(t, drop);
+document.addEventListener("visibilitychange", drop);
+app.addEventListener("contextmenu", e => { if (e.target.closest("#frame")) e.preventDefault(); });
+app.addEventListener("keydown", e => { if (e.target.id === "frame" && (e.key === " " || e.key === "Enter")) { e.preventDefault(); lift(); } });
+addEventListener("keyup", drop);
+
+function start(d) {
+  let v = d && d.S;
+  if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (v && v.players && views[v.stage]) S = Object.assign(fresh(), v);
+  draw();
+}
+if (hot && hot.snapshot) hot.snapshot(() => ({ S }));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+fetch('nav.html').then(r => r.ok ? r.text() : '').then(html => { document.getElementById('nav-placeholder').innerHTML = html; }).catch(() => {});
+}
+</script>
+</body>
+</html>
