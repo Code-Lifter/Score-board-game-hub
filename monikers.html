@@ -96,11 +96,10 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size
   @keyframes hop{0%,55%,100%{transform:none}30%{transform:translateY(-14px)}}
   @keyframes sway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 }
-/* the paused screen's Resume button breathes so it asks to be tapped */
-@media (prefers-reduced-motion:no-preference){
-  .btn.pulse{animation:beat .5s ease-in-out infinite alternate}
-  @keyframes beat{from{transform:scale(.95)}to{transform:scale(1.04)}}
-}
+/* the paused screen's Resume button beats steadily: one even thump after another, with no rest.
+   Runs even with reduced motion on, because it was asked for as the screen's call to action. */
+.btn.pulse{width:92%;align-self:center;animation:heartbeat .4s ease-in-out infinite alternate}
+@keyframes heartbeat{from{transform:scale(1)}to{transform:scale(1.08)}}
 /* face-down deck on the hand-off screen: two cards fanned out under the top one */
 .deck{position:relative;width:130px;aspect-ratio:63/88;flex-shrink:0;margin:8px 0 10px}
 .deck>*{position:absolute;inset:0;border-radius:12px;background:var(--band);border:5px solid #EEEEF0;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
@@ -126,25 +125,25 @@ label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size
 body.playing #nav-placeholder{display:none}
 main.turnview{height:100dvh;overflow:hidden;padding-block:8px 10px;gap:10px}
 @media (max-width:500px){main.turnview{margin-inline:-10px}}
-/* play card: shaped like a real playing card (63x88mm) and scaled to fit any screen.
+/* play card: proportioned 2:3 like the printed party-game card and scaled to fit any screen.
    px values are fallbacks; cq units (container query) take over where supported. */
 .turnview .swipe{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
 .mcard{--k:#1E8FC9;position:relative;display:flex;flex-direction:column;align-items:center;
-  aspect-ratio:63/88;width:100%;max-height:100%;
-  width:min(100cqw, 100cqh * 63 / 88);
+  aspect-ratio:2/3;width:100%;max-height:100%;
+  width:min(100cqw, 100cqh * 2 / 3);
   container-type:inline-size;
   background:linear-gradient(180deg,#EEEEF0,#E3E3E6);color:#2A2B30;
-  border-radius:16px;border-radius:5cqi;padding:28px 20px 0;padding:9cqi 7cqi 0;
+  border-radius:14px;
   box-shadow:0 1px 0 rgba(0,0,0,.06),0 12px 30px -14px rgba(0,0,0,.45);overflow:hidden}
 .mcard.k1{--k:#2E9A55}.mcard.k2{--k:#1E8FC9}.mcard.k3{--k:#7B3FA0}.mcard.k4{--k:#E2502F}.mcard.k5{--k:#2A2C33}
-.mc-name{font:600 2.4rem/1.2 var(--font-body);font-size:12.5cqi;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#202126}
-.mc-desc{margin-top:22px;margin-top:5cqi;font:400 1.5rem/1.4 var(--font-body);font-size:7.4cqi;text-align:left;color:#3A3B41;min-height:0;overflow:hidden}
-.mc-foot{margin-top:auto;padding-top:16px;padding-top:4cqi;display:flex;flex-direction:column;align-items:center;gap:12px;gap:4cqi;width:100%;flex-shrink:0}
-.mc-dots{width:72px;width:24cqi;border-top:2px dotted #A9AAB0}
-.mc-cat{font:800 .95rem/1 var(--font-body);font-size:5cqi;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-align:center}
-.mc-pts{background:var(--k);color:#fff;width:94px;height:62px;width:29cqi;height:19cqi;border-radius:999px 999px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;padding-bottom:1.6cqi;line-height:1}
-.mc-pts b{font:800 2rem/1 var(--font-body);font-size:9.8cqi}
-.mc-pts small{font:800 .6rem/1 var(--font-body);font-size:3.2cqi;letter-spacing:.14em;margin-top:2px}
+.mc-name{flex-shrink:0;width:100%;padding-inline:7%;padding-top:56px;padding-top:18cqi;min-height:150px;min-height:49cqi;font:500 1.5rem/1.2 var(--font-body);font-size:7.4cqi;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:#202126}
+.mc-desc{align-self:stretch;margin:0 11%;font:400 1rem/1.4 var(--font-body);font-size:4.7cqi;text-align:left;color:#3A3B41;min-height:0;overflow:hidden}
+.mc-foot{margin-top:auto;padding-top:12px;padding-top:3cqi;display:flex;flex-direction:column;align-items:center;gap:22px;gap:7cqi;width:100%;flex-shrink:0}
+.mc-dots{width:100px;width:30cqi;border-top:4px dotted #BFC0C5;border-top-width:1.2cqi}
+.mc-cat{font:700 .95rem/1 var(--font-body);font-size:4.6cqi;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-align:center}
+.mc-pts{background:var(--k);color:#fff;width:100px;height:70px;width:31cqi;height:22cqi;border-radius:999px 999px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.mc-pts b{font:800 1.8rem/1 var(--font-body);font-size:8.4cqi}
+.mc-pts small{font:800 .6rem/1 var(--font-body);font-size:3.4cqi;letter-spacing:.14em;margin-top:2px}
 /* on wide screens keep the controls a sensible width around the card */
 main.turnview{max-width:900px}
 .turnview>*:not(.swipe){width:100%;max-width:560px;align-self:center}
@@ -158,6 +157,7 @@ main.turnview{max-width:900px}
 .swipehint .s{color:var(--red);border-color:var(--red)}
 .swipehint .u{display:grid;place-items:center;min-width:52px;color:var(--muted);border-color:var(--line)}
 .swipehint .g{color:#fff;background:var(--green);border-color:var(--green)}
+.swipehint .undo{color:#202126;background:#F5C518;border-color:#F5C518}
 .swipehint button:disabled{opacity:.4;cursor:not-allowed}
 .timer.low{color:var(--red)}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -488,7 +488,7 @@ function vGame(){
         <button class="btn primary big pulse" data-a="resumeTurn">Resume · ${G.remaining}s left</button>
         <button class="btn ghost" data-a="endNow">End turn now</button>`
       :`<div class="swipe" id="swipe">${tagHTML(card,teamClass(t),RULES[G.round][0],'<span class="stamp got">GOT<br>IT</span><span class="stamp skip">SKIP</span>')}</div>
-        <div class="swipehint"><button class="s" data-a="swipeSkip" ${left<2?'disabled':''}>${left<2?'Last card':'← Skip'}</button><button class="u" data-a="undo" ${G.turnGot.length?'':'disabled'} aria-label="Undo last card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="u" data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="g" data-a="swipeGot">Got it →</button></div>
+        <div class="swipehint"><button class="s" data-a="swipeSkip" ${left<2?'disabled':''}>${left<2?'Last card':'← Skip'}</button><button class="u undo" data-a="undo" ${G.turnGot.length?'':'disabled'} aria-label="Undo last card"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="u" data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button class="g" data-a="swipeGot">Got it →</button></div>
         <div class="muted" style="text-align:center;font-variant-numeric:tabular-nums">${left} left</div>`}`;
   }
   case 'review':{
